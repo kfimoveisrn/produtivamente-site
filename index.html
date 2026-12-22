@@ -413,11 +413,9 @@ details p{color:var(--mute);margin:10px 0 0}
         <div><a class="btn" data-checkout="black" href="https://www.asaas.com/000/c/a2nh8xjl3azt76om">Pagar no cartão</a></div>
         <small>No cartão, pagamento seguro pelo Asaas, à vista ou em até 10x de R$ 69,90 sem juros.</small>
         <div class="pix">
-          <h3>Prefere Pix? R$ 699, direto na conta da Produtivamente</h3>
-          <p>Use a chave Pix (e-mail) abaixo e pague o valor exato.</p>
-          <div class="pixkey"><code>produtivamentedigital@gmail.com</code><button type="button" class="btn o" data-copy="produtivamentedigital@gmail.com">Copiar chave</button></div>
-          <p>Depois de pagar, envie o comprovante pelo WhatsApp. Confirmamos o pagamento e garantimos a sua vaga.</p>
-          <a class="btn o" href="https://wa.me/5584994174808?text=Ol%C3%A1%21%20Segue%20o%20comprovante%20do%20Pix%20do%20ProdutivaMente%20Black." target="_blank" rel="noopener" data-link="whatsapp-comprovante">Enviar comprovante</a>
+          <h3>Prefere Pix? R$ 699</h3>
+          <p>Você informa nome, CPF, e-mail e WhatsApp e recebe o QR Code do Pix na hora. O pagamento é confirmado automaticamente, sem precisar enviar comprovante.</p>
+          <a class="btn o" data-checkout="blackpix" href="https://www.asaas.com/000/c/thawckor6r2587yr">Pagar no Pix</a>
         </div>
       </div>
     </div>
@@ -438,7 +436,7 @@ details p{color:var(--mute);margin:10px 0 0}
       <details><summary>Tem mensalidade?</summary><p>Não. A adesão cobre a primeira rodada de encontros. Depois dela, você paga apenas a sua comanda nos encontros em que for.</p></details>
       <details><summary>Onde acontecem os encontros?</summary><p>Em Natal, em restaurantes, hotéis e cafeterias parceiros. A Manhã de Saúde acontece em um hotel da Via Costeira.</p></details>
       <details><summary>Posso parcelar?</summary><p>Sim, em até 10x de R$ 69,90 no cartão de crédito, sem juros para você. À vista, o valor é R$ 699.</p></details>
-      <details><summary>Posso pagar com Pix?</summary><p>Sim. Você paga R$ 699 direto na conta da Produtivamente, com a chave produtivamentedigital@gmail.com, e envia o comprovante pelo WhatsApp para confirmarmos a sua vaga.</p></details>
+      <details><summary>Posso pagar com Pix?</summary><p>Sim. Clique em "Pagar no Pix", informe seus dados e pague R$ 699 pelo QR Code. O pagamento é confirmado automaticamente, sem precisar enviar comprovante.</p></details>
       <details><summary>E se o clube não for para mim?</summary><p>Depois do pagamento, você preenche a ficha de membro. Se o seu perfil não combinar com o clube, devolvemos 100% do valor.</p></details>
     </div>
   </section>
@@ -569,11 +567,9 @@ details p{color:var(--mute);margin:10px 0 0}
         <div><a class="btn" data-checkout="mentoria" href="https://www.asaas.com/000/c/5766vjve3qjnfzx6">Pagar à vista no cartão</a> <a class="btn o" data-checkout="mentoria12" href="https://www.asaas.com/000/c/9bffks3j9jlitso7">Parcelar em até 12x</a></div>
         <small data-pay-note>No cartão, pagamento seguro pelo Asaas. À vista, R$ 5.000. Parcelado, em até 12x de R$ 473,33, no total de R$ 5.680.</small>
         <div class="pix">
-          <h3>Prefere Pix? R$ 5.000, direto na conta da Produtivamente</h3>
-          <p>Use a chave Pix (e-mail) abaixo e pague o valor exato.</p>
-          <div class="pixkey"><code>produtivamentedigital@gmail.com</code><button type="button" class="btn o" data-copy="produtivamentedigital@gmail.com">Copiar chave</button></div>
-          <p>Depois de pagar, envie o comprovante pelo WhatsApp. Confirmamos o pagamento e garantimos a sua vaga.</p>
-          <a class="btn o" href="https://wa.me/5584994174808?text=Ol%C3%A1%21%20Segue%20o%20comprovante%20do%20Pix%20da%20mentoria%20ProdutivaMente." target="_blank" rel="noopener" data-link="whatsapp-comprovante">Enviar comprovante</a>
+          <h3>Prefere Pix? R$ 5.000</h3>
+          <p>Você informa nome, CPF, e-mail e WhatsApp e recebe o QR Code do Pix na hora. O pagamento é confirmado automaticamente, sem precisar enviar comprovante.</p>
+          <a class="btn o" data-checkout="mentoriapix" href="https://www.asaas.com/000/c/h1m6o1p54ka77sed">Pagar no Pix</a>
         </div>
       </div>
     </div>
@@ -657,6 +653,8 @@ const CHECKOUT={
   black:'https://www.asaas.com/000/c/a2nh8xjl3azt76om',
   mentoria:'https://www.asaas.com/000/c/5766vjve3qjnfzx6',
   mentoria12:'https://www.asaas.com/000/c/9bffks3j9jlitso7',
+  blackpix:'https://www.asaas.com/000/c/thawckor6r2587yr',
+  mentoriapix:'https://www.asaas.com/000/c/h1m6o1p54ka77sed',
   desafio:'https://produtivamente.hotmart.host/desafio-21-dias-produtividade-e-alta-performance-04c0542b-0eb2-4d7d-b531-1db7601493a2'
 };
 document.querySelectorAll('[data-checkout]').forEach(a=>{const u=CHECKOUT[a.dataset.checkout]; if(u) a.href=u;});
