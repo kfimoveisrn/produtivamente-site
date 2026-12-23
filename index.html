@@ -132,6 +132,7 @@ details p{color:var(--mute);margin:10px 0 0}
 .vid:hover img,.vid:focus-visible img{opacity:.85}
 .vid .play{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);display:inline-flex;align-items:center;gap:12px;padding:14px 24px 14px 18px;border-radius:999px;background:var(--gold);color:#111;font-weight:700;font-size:16px;white-space:nowrap}
 .vid .tri{width:0;height:0;border-style:solid;border-width:9px 0 9px 15px;border-color:transparent transparent transparent #111}
+.vid.short{max-width:340px;aspect-ratio:9/16}
 .vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .view[hidden]{display:none}
 .center{text-align:center}
@@ -149,6 +150,7 @@ details p{color:var(--mute);margin:10px 0 0}
       <a href="#fundador">Fundador</a>
       <a href="#mentoria">Mentoria</a>
       <a href="#desafio">Desafio 21 Dias</a>
+      <a href="#livro">Livro</a>
       <a href="#black">Black</a>
     </nav>
     <a class="btn" href="#contato">Fale conosco</a>
@@ -290,6 +292,10 @@ details p{color:var(--mute);margin:10px 0 0}
         <div class="card prod">
           <div class="im"><img src="assets/jantar.jpg" alt="Encontro do clube"></div>
           <div class="bd"><span class="tag">Comunidade</span><h3>Produtivamente Black</h3><p>Clube de membros com encontros mensais em Natal: investimentos, leitura, saúde e conexões.</p><a class="lk" href="#black">Conhecer o clube</a></div>
+        </div>
+        <div class="card prod">
+          <div class="im"><img src="assets/livro-capa.jpg" alt="Capa do livro Os Segredos da Produtividade" style="object-fit:contain;background:#d9d9d9"></div>
+          <div class="bd"><span class="tag">Livro</span><h3>Os Segredos da Produtividade</h3><p>Como transformar seus hábitos e alcançar seus objetivos. Livro físico, com entrega em casa.</p><a class="lk" href="#livro">Conhecer o livro</a></div>
         </div>
       </div>
     </div>
@@ -635,6 +641,95 @@ details p{color:var(--mute);margin:10px 0 0}
     </div>
   </section>
 </div>
+
+<!-- ============ LIVRO (página de vendas) ============ -->
+<div class="view" id="v-livro" hidden>
+  <div class="ihero">
+    <img src="assets/kleber-mesa.jpg" alt="" style="object-position:50% 0%">
+    <div class="wrap">
+      <span class="pill">Livro físico, com entrega em casa</span>
+      <h1>Descubra os segredos que vão transformar a sua rotina, <span class="g">sua produtividade e sua vida!</span></h1>
+      <p>Um guia prático para quem quer mais organização, clareza, disciplina e equilíbrio, sem abrir mão da qualidade de vida.</p>
+      <div class="row"><a class="btn" href="#livro-oferta">Compre agora</a></div>
+    </div>
+  </div>
+
+  <section class="alt" id="livro-video">
+    <div class="wrap center">
+      <span class="kick">Em vídeo</span>
+      <h2>Kleber apresenta <span class="g">o livro.</span></h2>
+      <a class="vid short" href="https://www.youtube.com/shorts/sVKqZtVlVag" data-yt="sVKqZtVlVag" target="_blank" rel="noopener" aria-label="Assistir ao vídeo">
+        <img src="assets/livro-capa.jpg" alt="Capa do livro Os Segredos da Produtividade" style="object-fit:contain;background:#d9d9d9" loading="lazy">
+        <span class="play"><span class="tri"></span>Assistir ao vídeo</span>
+      </a>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap two">
+      <div class="ph" style="aspect-ratio:5/4;background:#d9d9d9"><img src="assets/livro-capa.jpg" alt="Capa do livro Os Segredos da Produtividade: como transformar seus hábitos e alcançar seus objetivos" style="object-fit:contain"></div>
+      <div>
+        <span class="kick">Sobre o conteúdo</span>
+        <h2>Os Segredos da Produtividade: <span class="g">como transformar seus hábitos e alcançar seus objetivos.</span></h2>
+        <ul class="checks">
+          <li>Como gerenciar o tempo de forma eficiente</li>
+          <li>Técnicas para combater a procrastinação e as distrações</li>
+          <li>Como reduzir a ansiedade causada pela desorganização</li>
+          <li>Como ter mais produtividade sem abrir mão da saúde, do bem-estar e da qualidade de vida</li>
+        </ul>
+        <p class="it">Esta oferta pode terminar em breve.</p>
+        <div class="row"><a class="btn" href="#livro-oferta">Compre agora</a></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="alt">
+    <div class="wrap two r">
+      <div>
+        <span class="kick">Quem é o autor?</span>
+        <h2>Kleber Fernandes</h2>
+        <p style="color:var(--mute)">Advogado, administrador, escritor, vereador, músico, atleta e mentor em produtividade e alta performance. Marido e pai, concilia todas essas atividades sem abrir mão da qualidade de vida.</p>
+        <p style="color:var(--mute)">Desenvolveu uma metodologia própria de foco, disciplina e equilíbrio, que ensina em cursos, mentorias e palestras.</p>
+      </div>
+      <div class="ph" style="aspect-ratio:4/4.4"><img src="assets/kleber-corporativo-notebook.jpg" alt="Kleber Fernandes" style="object-position:center top"></div>
+    </div>
+  </section>
+
+  <section id="livro-oferta">
+    <div class="wrap">
+      <div class="offer">
+        <span class="pill">Receba no conforto da sua casa</span>
+        <p style="color:var(--mute);margin:12px 0 0">Por apenas</p>
+        <div class="price">R$ 59,90</div>
+        <div class="inst">Frete grátis em Natal</div>
+
+        <div><a class="btn" data-checkout="livro_natal" href="https://www.asaas.com/000/c/gt1jthu182aee930" target="_blank" rel="noopener">Comprar com entrega em Natal</a></div>
+        <p style="color:var(--mute);margin:18px 0 6px">Mora em Parnamirim, São Gonçalo do Amarante, Macaíba ou Extremoz?</p>
+        <div><a class="btn o" data-checkout="livro_gnatal" href="https://www.asaas.com/000/c/50gktxrmlzss61c9" target="_blank" rel="noopener">Comprar com entrega na Grande Natal: R$ 79,90</a></div>
+        <p style="color:var(--mute);margin:18px 0 6px">Mora em outra cidade?</p>
+        <div><a class="btn o" href="https://wa.me/5584994174808?text=Ol%C3%A1%21%20Quero%20comprar%20o%20livro%20Os%20Segredos%20da%20Produtividade.%20Qual%20%C3%A9%20o%20frete%20para%20a%20minha%20cidade%3F" target="_blank" rel="noopener">Consultar o frete no WhatsApp</a></div>
+        <small>Pagamento seguro pelo Asaas, no Pix ou no cartão. O endereço de entrega é pedido na própria página de pagamento.</small>
+        <div class="pix">
+          <h3>Garantia incondicional de 7 dias</h3>
+          <p>Seu dinheiro de volta, sem perguntas, até 7 dias após a compra.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="alt">
+    <div class="wrap narrow">
+      <h2 class="center">Perguntas <span class="g">frequentes</span></h2>
+      <div class="faq">
+        <details><summary>Para quem é esse livro?</summary><p>Para quem se sente ansioso, sobrecarregado ou sem foco, disciplina e organização.</p></details>
+        <details><summary>Como funciona o prazo de garantia?</summary><p>É o período de 7 dias depois da compra em que você pode pedir o reembolso integral, caso o livro não atenda às suas expectativas.</p></details>
+        <details><summary>Quanto custa o frete?</summary><p>Grátis para qualquer bairro de Natal. Para Parnamirim, São Gonçalo do Amarante, Macaíba e Extremoz, R$ 20. Para outras cidades, consulte o frete pelo WhatsApp.</p></details>
+        <details><summary>Como recebo o livro?</summary><p>O livro é entregue no endereço que você informar, depois da confirmação do pagamento.</p></details>
+        <details><summary>Como faço para comprar?</summary><p>Toque no botão da sua região. Você paga no Pix ou no cartão e informa o endereço de entrega na própria página de pagamento.</p></details>
+      </div>
+    </div>
+  </section>
+</div>
 </main>
 
 <footer>
@@ -655,6 +750,8 @@ const CHECKOUT={
   mentoria12:'https://www.asaas.com/000/c/9bffks3j9jlitso7',
   blackpix:'https://www.asaas.com/000/c/thawckor6r2587yr',
   mentoriapix:'https://www.asaas.com/000/c/h1m6o1p54ka77sed',
+  livro_natal:'https://www.asaas.com/000/c/gt1jthu182aee930', /* livro, R$ 59,90 (Natal, frete grátis) */
+  livro_gnatal:'https://www.asaas.com/000/c/50gktxrmlzss61c9', /* livro, R$ 79,90 (Grande Natal) */
   desafio:'https://produtivamente.hotmart.host/desafio-21-dias-produtividade-e-alta-performance-04c0542b-0eb2-4d7d-b531-1db7601493a2'
 };
 document.querySelectorAll('[data-checkout]').forEach(a=>{const u=CHECKOUT[a.dataset.checkout]; if(u) a.href=u;});
@@ -663,8 +760,8 @@ document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',a
   catch(e){const r=document.createRange(); r.selectNodeContents(b.previousElementSibling); const sel=getSelection(); sel.removeAllRanges(); sel.addRange(r); b.textContent='Selecionada, é só copiar';}
 }));
 {
-  const views={home:'v-home',black:'v-black',mentoria:'v-mentoria',desafio:'v-desafio'};
-  const owner={oferta:'black','mentoria-oferta':'mentoria','desafio-oferta':'desafio'};
+  const views={home:'v-home',black:'v-black',mentoria:'v-mentoria',desafio:'v-desafio',livro:'v-livro'};
+  const owner={oferta:'black','mentoria-oferta':'mentoria','desafio-oferta':'desafio','livro-oferta':'livro','livro-video':'livro'};
   const show=()=>{
     const h=location.hash.slice(1);
     const cur=views[h]?h:(owner[h]||'home');
