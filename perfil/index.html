@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Código 4C: descubra o seu perfil comportamental | Produtivamente</title>
+<meta name="description" content="Código 4C, a ferramenta de perfil comportamental da Produtivamente. 40 frases, cerca de 7 minutos e um relatório completo de 20 páginas em PDF, de presente.">
+<meta property="og:title" content="Código 4C: descubra o seu perfil comportamental">
+<meta property="og:description" content="Conquista, Conexão, Constância e Critério. Descubra o seu código e receba um relatório completo de 20 páginas.">
+<meta property="og:image" content="https://eusouprodutivamente.com.br/assets/kleber-corporativo-tablet.jpg">
+<meta property="og:url" content="https://eusouprodutivamente.com.br/perfil/">
+<link rel="icon" type="image/png" href="../assets/logo-produtivamente.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&family=Playfair+Display:ital,wght@1,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../recursos/recursos.css">
+<style>
+.ask{font-size:15px;font-weight:700;margin:0 0 4px}
+.ask .pill{display:inline-block;border-radius:6px;padding:2px 8px;margin-right:6px;font-size:12px;letter-spacing:.04em;text-transform:uppercase}
+.pill.mais{background:var(--gold);color:#111}
+.pill.menos{background:#555;color:#eee}
+.opt.done{opacity:.35;pointer-events:none}
+.c4grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:18px 0}
+.c4grid div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}
+.c4grid b{display:block;color:var(--gold)}
+.c4grid span{font-size:13px;color:var(--mute)}
+@media(max-width:620px){.c4grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.lk{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:10px 0}
+.lk p{margin:0 0 10px;font-weight:600}
+.l5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.l5 button{background:#1d1a15;border:1.5px solid var(--line);color:var(--ink);border-radius:9px;padding:9px 2px;font:inherit;font-size:12px;line-height:1.2;cursor:pointer;min-height:44px}
+.l5 button.on{border-color:var(--gold);background:#2b2415;color:var(--gold);font-weight:700}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a href="../"><img src="../assets/logo-produtivamente.png" alt="Eu Sou ProdutivaMente"></a>
+  <a class="back" href="../">eusouprodutivamente.com.br</a>
+</div></header>
+
+<main class="wrap">
+  <section id="s-intro">
+    <span class="eyebrow">Código 4C · Produtivamente</span>
+    <h1>Descubra o seu <span class="g">Código 4C</span> e use o seu jeito de ser a favor da sua produtividade.</h1>
+    <p class="lead">Uma ferramenta de perfil comportamental criada pela Produtivamente. Você entende como decide, se comunica, reage à pressão e organiza o seu tempo.</p>
+    <div class="c4grid">
+      <div><b>Conquista</b><span>Desafios e decisões</span></div>
+      <div><b>Conexão</b><span>Pessoas e influência</span></div>
+      <div><b>Constância</b><span>Ritmo e mudanças</span></div>
+      <div><b>Critério</b><span>Regras e qualidade</span></div>
+    </div>
+    <ul class="ticks">
+      <li>40 frases curtas em duas partes, cerca de 7 minutos</li>
+      <li>Relatório completo de 20 páginas em PDF, de presente</li>
+      <li>O seu perfil natural e o seu perfil no trabalho, lado a lado</li>
+      <li>Plano de desenvolvimento de 21 dias feito para o seu estilo</li>
+    </ul>
+    <div class="row"><button class="btn" id="b-start">Começar</button></div>
+    <p class="small" style="margin-top:18px">Para cada frase, diga o quanto ela combina com você. Não existe resposta certa: responda pensando em como você age de verdade.</p>
+  </section>
+
+  <section id="s-q" hidden>
+    <div class="step-label"><span id="q-count"></span><span id="q-pct"></span></div>
+    <div class="prog"><i id="q-bar"></i></div>
+    <p class="small" style="margin:0 0 6px" id="q-parte"></p>
+    <h2 id="q-titulo"></h2>
+    <div id="q-list"></div>
+    <p class="msg" id="q-msg"></p>
+    <div class="nav"><button class="btn o" id="q-back">Voltar</button><button class="btn" id="q-next">Continuar</button></div>
+  </section>
+
+  <section id="s-gate" hidden>
+    <span class="eyebrow">Pronto</span>
+    <h2>O seu Código 4C está pronto.</h2>
+    <p class="lead">Diga para quem eu envio. Você vê o seu perfil na hora e baixa o relatório completo, com 20 páginas.</p>
+    <div class="card" id="gate-form"></div>
+  </section>
+
+  <section id="s-result" hidden>
+    <span class="eyebrow">O seu Código 4C</span>
+    <h1 id="r-title"></h1>
+    <h3 id="r-sub" class="g"></h3>
+    <p class="lead" id="r-desc"></p>
+    <div class="bars" id="r-bars"></div>
+    <div class="row">
+      <button class="btn" id="b-pdf">Baixar o meu relatório em PDF</button>
+    </div>
+    <p class="small" id="r-email" style="margin-top:12px" hidden>Também mandei uma cópia para o seu e-mail.</p>
+    <p class="small" style="margin-top:6px">Quer ajuda para usar o seu código a seu favor? <a id="b-wa" class="g" target="_blank" rel="noopener">Fale comigo no WhatsApp</a>.</p>
+    <div class="card" style="margin-top:28px">
+      <h3>No seu relatório de 20 páginas</h3>
+      <ul class="ticks" style="margin:10px 0 0">
+        <li>O seu estilo natural e no trabalho, com o nível de adaptação</li>
+        <li>Forças, pontos de atenção, comunicação, decisão e reação à pressão</li>
+        <li>Liderança, vendas e como lidar com cada estilo</li>
+        <li>Produtividade, rotina ideal e plano de 21 dias</li>
+      </ul>
+    </div>
+    <h3 style="margin-top:34px">Continue evoluindo</h3>
+    <div class="next">
+      <a href="../diagnostico/?origem=codigo4c"><b>Diagnóstico de Produtividade</b><span>Grátis. Descubra onde a sua energia está vazando.</span></a>
+      <a href="../#desafio"><b>Desafio 21 Dias</b><span>21 dias guiados para criar foco e constância.</span></a>
+      <a href="../#livro"><b>Os Segredos da Produtividade</b><span>O livro com o método completo.</span></a>
+    </div>
+  </section>
+</main>
+
+<footer class="bt"><div class="wrap">
+  Código 4C é uma ferramenta de autoconhecimento da Produtivamente, com questionário e textos próprios. Não é teste psicológico.<br>
+  KF Consultoria e Treinamentos Ltda · Natal/RN · <a href="../privacidade/">Privacidade</a>
+</div></footer>
+
+<script src="../recursos/jspdf.umd.min.js"></script>
+<script src="../recursos/recursos.js"></script>
+<script src="codigo4c-dados.js"></script>
+<script src="codigo4c-conteudo.js"></script>
+<script src="codigo4c-relatorio.js"></script>
+<script>
+{
+  const I = RECURSOS, $ = id => document.getElementById(id);
+  const PARTES = [
+    { itens: C4.NATURAL, nome: 'Parte 1 de 2 · Quem você é', titulo: 'No geral, o quanto estas frases descrevem você?' },
+    { itens: C4.AFIRMACOES, nome: 'Parte 2 de 2 · Como você age no trabalho', titulo: 'No trabalho, o quanto estas frases descrevem você?' }
+  ];
+  const POR_TELA = 5, TOTAL = C4.NATURAL.length + C4.AFIRMACOES.length;
+  const telas = []; PARTES.forEach((p, pi) => { for (let i = 0; i < p.itens.length; i += POR_TELA) telas.push({ pi, ini: i, fim: Math.min(p.itens.length, i + POR_TELA) }); });
+  const resp = PARTES.map(p => p.itens.map(() => null));
+  let t = 0, res = null, lead = null, doc = null, logo = null;
+  I.loadImage('../assets/logo-produtivamente.png').then(d => { logo = d; });
+  const show = id => { ['s-intro', 's-q', 's-gate', 's-result'].forEach(s => { $(s).hidden = s !== id; }); window.scrollTo(0, 0); };
+
+  function render() {
+    const tl = telas[t], P = PARTES[tl.pi], feitas = (tl.pi ? C4.NATURAL.length : 0) + tl.ini, pct = Math.round(feitas / TOTAL * 100);
+    $('q-count').textContent = 'Tela ' + (t + 1) + ' de ' + telas.length; $('q-pct').textContent = pct + '%'; $('q-bar').style.width = pct + '%';
+    $('q-parte').textContent = P.nome; $('q-titulo').textContent = P.titulo; $('q-msg').textContent = '';
+    $('q-next').textContent = t === telas.length - 1 ? 'Ver o meu resultado' : 'Continuar';
+    let html = '';
+    for (let i = tl.ini; i < tl.fim; i++) {
+      html += '<div class="lk"><p></p><div class="l5" data-i="' + i + '">' +
+        C4.ESCALA.map((s, v) => '<button type="button" data-v="' + v + '" class="' + (resp[tl.pi][i] === v ? 'on' : '') + '">' + s + '</button>').join('') + '</div></div>';
+    }
+    $('q-list').innerHTML = html;
+    [...$('q-list').querySelectorAll('.lk p')].forEach((el, k) => { el.textContent = P.itens[tl.ini + k][1]; });
+    $('q-list').querySelectorAll('.l5 button').forEach(b => {
+      b.onclick = () => {
+        const box = b.parentNode; resp[tl.pi][+box.dataset.i] = +b.dataset.v;
+        box.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+      };
+    });
+  }
+  $('q-next').onclick = () => {
+    const tl = telas[t]; let falta = 0;
+    for (let i = tl.ini; i < tl.fim; i++) if (resp[tl.pi][i] === null) falta++;
+    if (falta) { $('q-msg').textContent = falta === 1 ? 'Falta responder 1 frase.' : 'Faltam ' + falta + ' frases.'; return; }
+    if (t < telas.length - 1) { t++; render(); window.scrollTo(0, 0); }
+    else { res = C4.pontuar({ natural: resp[0], trabalho: resp[1] }); show('s-gate'); }
+  };
+  $('q-back').onclick = () => { if (t > 0) { t--; render(); } else show('s-intro'); };
+  $('b-start').onclick = () => { show('s-q'); render(); };
+
+  $('gate-form').innerHTML = I.leadFormHTML('Ver o meu Código 4C');
+  I.bindLeadForm($('gate-form').querySelector('form'), l => {
+    lead = l;
+    doc = C4.gerarPDF(lead, res, logo);
+    return I.sendLead({
+      material: 'Código 4C', nome: lead.nome, whatsapp: lead.whatsapp, email: lead.email, ocupacao: lead.ocupacao,
+      consentimento: lead.consentimento, hp: lead.hp, resultado: res.titulo + ' (' + res.subtitulo + ')', pontuacao: C4.resumoTexto(res),
+      pdf: I.pdfBase64(doc), arquivo: 'Código 4C - ' + lead.nome + '.pdf'
+    }).then(r => mostrar(r && r.ok));
+  });
+
+  function mostrar(enviado) {
+    $('r-title').textContent = res.titulo;
+    $('r-sub').textContent = res.subtitulo;
+    $('r-desc').textContent = res.combo.d;
+    $('r-bars').innerHTML = C4.ORDEM.map(f => '<div class="bar"><div class="lb"><span>' + C4.ESTILOS[f].nome + '</span><b>' + res.natural[f] + '</b></div><div class="tr"><i style="width:' + res.natural[f] + '%"></i></div></div>').join('');
+    $('b-wa').href = I.waLink('Olá, Kleber! Fiz o Código 4C e o meu perfil é ' + res.titulo + '. Quero conversar sobre o meu resultado.');
+    $('r-email').hidden = !enviado;
+    show('s-result');
+  }
+  $('b-pdf').onclick = () => { if (doc) I.baixar(doc, 'Código 4C - ' + lead.nome + '.pdf'); };
+}
+</script>
+</body>
+</html>
