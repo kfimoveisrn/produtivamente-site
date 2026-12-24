@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diagnóstico de Produtividade grátis | Produtivamente</title>
+<meta name="description" content="Descubra o seu índice de produtividade com as ferramentas da Masterclass do Kleber Fernandes e receba um relatório em PDF com o seu plano de 7 dias.">
+<meta property="og:title" content="Diagnóstico de Produtividade grátis | Produtivamente">
+<meta property="og:description" content="Roda da vida, perfil de procrastinação e execução semanal. No fim, um relatório em PDF com o seu plano de 7 dias.">
+<meta property="og:image" content="https://eusouprodutivamente.com.br/assets/hero-masterclass.jpg">
+<meta property="og:url" content="https://eusouprodutivamente.com.br/diagnostico/">
+<link rel="icon" type="image/png" href="../assets/logo-produtivamente.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&family=Playfair+Display:ital,wght@1,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../recursos/recursos.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a href="../"><img src="../assets/logo-produtivamente.png" alt="Eu Sou ProdutivaMente"></a>
+  <a class="back" href="../">eusouprodutivamente.com.br</a>
+</div></header>
+
+<main class="wrap">
+  <section id="s-intro">
+    <span class="eyebrow">Diagnóstico gratuito</span>
+    <h1>Quanto da sua energia vira <span class="g">resultado</span>?</h1>
+    <p class="lead">Este é o mesmo caminho que eu faço com os participantes da masterclass, agora em versão interativa. Em 6 minutos você descobre o seu índice de produtividade e recebe um plano para a primeira semana.</p>
+    <ul class="ticks">
+      <li><b>Mapa de Clareza Integral:</b> a sua roda da vida em 15 áreas</li>
+      <li><b>Mapa da Procrastinação:</b> o padrão que faz você adiar</li>
+      <li><b>Execução semanal:</b> o método que você já usa e o que falta</li>
+      <li>Relatório completo em PDF, com plano de 7 dias</li>
+    </ul>
+    <div class="row"><button class="btn" id="b-start">Fazer o diagnóstico</button></div>
+  </section>
+
+  <!-- Etapa 1 -->
+  <section id="s-1" hidden>
+    <div class="step-label"><span>Etapa 1 de 3 · Mapa de Clareza Integral</span><span>33%</span></div>
+    <div class="prog"><i style="width:10%"></i></div>
+    <h2>Dê uma nota de 0 a 10 para cada área.</h2>
+    <p class="hint">Pense na sua rotina real da última semana, e não no que você gostaria que fosse.</p>
+    <div id="areas"></div>
+    <div class="nav"><button class="btn o" data-go="s-intro">Voltar</button><button class="btn" data-go="s-2">Continuar</button></div>
+  </section>
+
+  <!-- Etapa 2 -->
+  <section id="s-2" hidden>
+    <div class="step-label"><span>Etapa 2 de 3 · Mapa da Procrastinação</span><span>66%</span></div>
+    <div class="prog"><i style="width:45%"></i></div>
+    <h2>Marque as frases em que você se reconhece.</h2>
+    <p class="hint">Procrastinar não é preguiça. É o cérebro fugindo de um desconforto. Marque quantas quiser, sem se julgar.</p>
+    <div id="frases"></div>
+    <div class="nav"><button class="btn o" data-go="s-1">Voltar</button><button class="btn" data-go="s-3">Continuar</button></div>
+  </section>
+
+  <!-- Etapa 3 -->
+  <section id="s-3" hidden>
+    <div class="step-label"><span>Etapa 3 de 3 · Execução semanal</span><span>90%</span></div>
+    <div class="prog"><i style="width:80%"></i></div>
+    <h2>Com que frequência você faz isso?</h2>
+    <p class="hint">Responda as 10 frases.</p>
+    <div id="exec"></div>
+    <p class="msg" id="exec-msg"></p>
+    <div class="nav"><button class="btn o" data-go="s-2">Voltar</button><button class="btn" id="b-fim">Ver o meu diagnóstico</button></div>
+  </section>
+
+  <section id="s-gate" hidden>
+    <span class="eyebrow">Pronto</span>
+    <h2>O seu diagnóstico está pronto.</h2>
+    <p class="lead">Diga para quem eu envio. Você vê o seu índice na hora e baixa o relatório completo em PDF, com o plano de 7 dias.</p>
+    <div class="card" id="gate-form"></div>
+  </section>
+
+  <section id="s-result" hidden>
+    <span class="eyebrow">O seu resultado</span>
+    <div class="score"><div class="big" id="r-ind"></div><div><h2 id="r-niv" style="margin:0 0 .2em"></h2><p class="small" style="margin:0">Índice de produtividade, de 0 a 100</p></div></div>
+    <p class="lead" id="r-desc" style="margin-top:16px"></p>
+    <div class="bars" id="r-bars"></div>
+    <div class="card"><h3 id="r-perf"></h3><p id="r-perfd" style="margin:0;color:var(--mute)"></p></div>
+    <div class="row">
+      <button class="btn" id="b-pdf">Baixar o meu relatório em PDF</button>
+    </div>
+    <p class="small" id="r-email" style="margin-top:12px" hidden>Também mandei uma cópia para o seu e-mail.</p>
+    <p class="small" style="margin-top:6px">Quer ajuda para colocar o seu plano em prática? <a id="b-wa" class="g" target="_blank" rel="noopener">Fale comigo no WhatsApp</a>.</p>
+    <h3 style="margin-top:34px">Próximo passo</h3>
+    <div class="next">
+      <a href="../ferramenta/?origem=diagnostico"><b>Ferramenta da Virada</b><span>Grátis. Transforme este diagnóstico no seu plano de 2027.</span></a>
+      <a href="../perfil/?origem=diagnostico"><b>Código 4C</b><span>Grátis. Descubra o seu perfil comportamental, com relatório de 20 páginas.</span></a>
+      <a href="../#mentoria"><b>Mentoria individual</b><span>Um plano sob medida, comigo.</span></a>
+    </div>
+  </section>
+</main>
+
+<footer class="bt"><div class="wrap">
+  Diagnóstico de autoconhecimento baseado nas ferramentas da Masterclass Os Segredos da Produtividade.<br>
+  KF Consultoria e Treinamentos Ltda · Natal/RN · <a href="../privacidade/">Privacidade</a>
+</div></footer>
+
+<script src="../recursos/jspdf.umd.min.js"></script>
+<script src="../recursos/recursos.js"></script>
+<script src="diagnostico.js"></script>
+<script>
+(function () {
+  var I = RECURSOS, D = DIAG, $ = function (id) { return document.getElementById(id); };
+  var notas = D.AREAS.map(function () { return 5; }), marcas = {}, exec = D.EXEC.map(function () { return null; });
+  var res = null, lead = null, doc = null, logo = null;
+  D.PORDEM.forEach(function (p) { marcas[p] = [false, false, false, false]; });
+  I.loadImage('../assets/logo-produtivamente.png').then(function (d) { logo = d; });
+  var telas = ['s-intro', 's-1', 's-2', 's-3', 's-gate', 's-result'];
+  function show(id) { telas.forEach(function (s) { $(s).hidden = s !== id; }); window.scrollTo(0, 0); }
+  $('b-start').onclick = function () { show('s-1'); };
+  document.querySelectorAll('[data-go]').forEach(function (b) { b.onclick = function () { show(b.getAttribute('data-go')); }; });
+
+  // etapa 1: sliders
+  $('areas').innerHTML = D.AREAS.map(function (a, i) {
+    return '<div class="sl"><div class="hd"><b>' + String(i + 1).padStart(2, '0') + ' · ' + a.n + '</b><output id="o' + i + '">5</output></div><p>' + a.d + '</p>' +
+      '<input type="range" min="0" max="10" step="1" value="5" data-i="' + i + '" aria-label="' + a.n + '"></div>';
+  }).join('');
+  $('areas').querySelectorAll('input').forEach(function (el) {
+    el.oninput = function () { var i = +el.getAttribute('data-i'); notas[i] = +el.value; $('o' + i).textContent = el.value; };
+  });
+
+  // etapa 2: frases embaralhadas
+  var lista = [];
+  D.PORDEM.forEach(function (p) { D.PERFIS[p].f.forEach(function (f, j) { lista.push({ p: p, j: j, f: f }); }); });
+  for (var i = lista.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = lista[i]; lista[i] = lista[j]; lista[j] = t; }
+  $('frases').innerHTML = lista.map(function (o, k) { return '<label class="chk"><input type="checkbox" data-k="' + k + '"><span>' + o.f + '</span></label>'; }).join('');
+  $('frases').querySelectorAll('input').forEach(function (el) {
+    el.onchange = function () { var o = lista[+el.getAttribute('data-k')]; marcas[o.p][o.j] = el.checked; el.parentNode.classList.toggle('on', el.checked); };
+  });
+
+  // etapa 3: escala
+  $('exec').innerHTML = D.EXEC.map(function (e, i) {
+    return '<div class="sl"><b style="font-size:15px">' + e.q + '</b><div class="scale3" data-i="' + i + '">' +
+      D.ESCALA.map(function (s, v) { return '<button type="button" data-v="' + v + '">' + s + '</button>'; }).join('') + '</div></div>';
+  }).join('');
+  $('exec').querySelectorAll('.scale3 button').forEach(function (b) {
+    b.onclick = function () {
+      var box = b.parentNode, i = +box.getAttribute('data-i');
+      exec[i] = +b.getAttribute('data-v');
+      box.querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === b); });
+      $('exec-msg').textContent = '';
+    };
+  });
+  $('b-fim').onclick = function () {
+    var falta = exec.filter(function (v) { return v === null; }).length;
+    if (falta) { $('exec-msg').textContent = falta === 1 ? 'Falta responder 1 frase.' : 'Faltam ' + falta + ' frases.'; return; }
+    res = D.pontuar({ notas: notas, marcas: marcas, exec: exec });
+    show('s-gate');
+  };
+
+  $('gate-form').innerHTML = I.leadFormHTML('Ver o meu diagnóstico');
+  I.bindLeadForm($('gate-form').querySelector('form'), function (l) {
+    lead = l;
+    doc = D.gerarPDF(lead, res, logo);
+    return I.sendLead({
+      material: 'Diagnóstico de produtividade', nome: lead.nome, whatsapp: lead.whatsapp, email: lead.email, ocupacao: lead.ocupacao,
+      consentimento: lead.consentimento, hp: lead.hp, resultado: res.nivel.n + ' (' + res.indice + '/100)', pontuacao: D.resumoTexto(res),
+      pdf: I.pdfBase64(doc), arquivo: 'Diagnóstico de Produtividade - ' + lead.nome + '.pdf'
+    }).then(function (r) { showResult(r && r.ok); });
+  });
+
+  function bar(lb, v, right) { return '<div class="bar"><div class="lb"><span>' + lb + '</span><b>' + (right || v + '%') + '</b></div><div class="tr"><i style="width:' + v + '%"></i></div></div>'; }
+  function showResult(enviado) {
+    $('r-ind').textContent = res.indice;
+    $('r-niv').textContent = res.nivel.n;
+    $('r-desc').textContent = res.nivel.d;
+    $('r-bars').innerHTML = bar('Clareza de vida', res.clareza, res.soma + ' de 150') + bar('Execução semanal', res.execucao) + bar('Controle da procrastinação', 100 - res.procr);
+    var P = res.perfil ? D.PERFIS[res.perfil] : null;
+    $('r-perf').textContent = P ? 'O seu perfil de procrastinação: ' + P.n : 'Nenhum perfil de procrastinação dominante';
+    $('r-perfd').textContent = P ? P.d : 'Você não se reconheceu nas frases de procrastinação. Ótimo sinal.';
+    $('b-wa').href = I.waLink('Olá, Kleber! Fiz o Diagnóstico de Produtividade e meu índice deu ' + res.indice + ' (' + res.nivel.n + '). Quero conversar sobre o meu resultado.');
+    $('r-email').hidden = !enviado;
+    show('s-result');
+  }
+  $('b-pdf').onclick = function () { if (doc) I.baixar(doc, 'Diagnóstico de Produtividade - ' + lead.nome + '.pdf'); };
+})();
+</script>
+</body>
+</html>
