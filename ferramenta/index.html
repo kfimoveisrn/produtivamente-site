@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ferramenta da Virada grátis | Produtivamente</title>
+<meta name="description" content="Baixe grátis o Plano de Virada de Chave 2027, a ferramenta que o Kleber Fernandes usa na Masterclass Os Segredos da Produtividade.">
+<meta property="og:title" content="Ferramenta da Virada grátis | Produtivamente">
+<meta property="og:description" content="O Plano de Virada de Chave 2027, a mesma ferramenta da masterclass, em PDF para imprimir.">
+<meta property="og:image" content="https://eusouprodutivamente.com.br/assets/hero-masterclass.jpg">
+<meta property="og:url" content="https://eusouprodutivamente.com.br/ferramenta/">
+<link rel="icon" type="image/png" href="../assets/logo-produtivamente.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&family=Playfair+Display:ital,wght@1,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../recursos/recursos.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a href="../"><img src="../assets/logo-produtivamente.png" alt="Eu Sou ProdutivaMente"></a>
+  <a class="back" href="../">eusouprodutivamente.com.br</a>
+</div></header>
+
+<main class="wrap">
+  <section id="s-form">
+    <div class="hero two">
+      <div>
+        <span class="eyebrow">Presente da masterclass</span>
+        <h1>A <span class="g">Ferramenta da Virada</span> que eu uso na masterclass, agora com você.</h1>
+        <p class="lead">O Plano de Virada de Chave 2027 em 7 passos: o que travou em 2026, onde você quer chegar, as 3 metas que viram o jogo, os hábitos-âncora e a sua primeira semana do ano.</p>
+      </div>
+      <img class="pic" src="../assets/hero-masterclass.jpg" alt="Kleber Fernandes na masterclass">
+    </div>
+    <ul class="ticks">
+      <li>PDF de 4 páginas, pronto para imprimir e preencher à mão</li>
+      <li>Exemplos em cada passo, para você não travar</li>
+      <li>Leva cerca de 20 minutos, com calma</li>
+    </ul>
+    <div class="card">
+      <h3 style="margin-bottom:14px">Para onde eu envio?</h3>
+      <div id="form-box"></div>
+    </div>
+  </section>
+
+  <section id="s-ok" hidden>
+    <span class="eyebrow">É seu</span>
+    <h1>Aqui está a sua <span class="g">Ferramenta da Virada</span>.</h1>
+    <p class="lead">Imprima, separe 20 minutos sem celular e preencha à mão. Escrever é o que transforma intenção em decisão.</p>
+    <div class="row">
+      <a class="btn" id="b-pdf" href="../recursos/ferramenta-da-virada.pdf" download="Ferramenta da Virada - Produtivamente.pdf">Baixar a ferramenta em PDF</a>
+    </div>
+    <p class="small" id="r-email" style="margin-top:12px" hidden>Também mandei uma cópia para o seu e-mail.</p>
+    <p class="small" style="margin-top:6px">Quer ajuda para montar o seu plano de 2027? <a id="b-wa" class="g" target="_blank" rel="noopener">Fale comigo no WhatsApp</a>.</p>
+    <div class="card" style="margin-top:28px">
+      <h3>Dica antes de começar</h3>
+      <p style="color:var(--mute);margin:0 0 14px">Os passos 1 e 2 pedem a nota da sua roda da vida e o seu perfil de procrastinação. Na masterclass isso vem das ferramentas 01 e 02. Aqui, você descobre os dois no diagnóstico gratuito, em 6 minutos.</p>
+      <a class="btn o" href="../diagnostico/?origem=ferramenta">Fazer o diagnóstico grátis</a>
+    </div>
+    <h3 style="margin-top:34px">Quer ir além?</h3>
+    <div class="next">
+      <a href="../#desafio"><b>Desafio 21 Dias</b><span>21 dias guiados para tirar o plano do papel.</span></a>
+      <a href="../#livro"><b>Os Segredos da Produtividade</b><span>O livro com o método completo.</span></a>
+      <a href="../#mentoria"><b>Mentoria individual</b><span>Um plano de 2027 sob medida, comigo.</span></a>
+    </div>
+  </section>
+</main>
+
+<footer class="bt"><div class="wrap">
+  Ferramenta 04 da Masterclass Os Segredos da Produtividade · Kleber Fernandes<br>
+  KF Consultoria e Treinamentos Ltda · Natal/RN · <a href="../privacidade/">Privacidade</a>
+</div></footer>
+
+<script src="../recursos/recursos.js"></script>
+<script>
+(function () {
+  var I = RECURSOS, $ = function (id) { return document.getElementById(id); };
+  $('form-box').innerHTML = I.leadFormHTML('Quero a ferramenta');
+  I.bindLeadForm($('form-box').querySelector('form'), function (lead) {
+    return I.sendLead({
+      material: 'Ferramenta da Virada', nome: lead.nome, whatsapp: lead.whatsapp, email: lead.email, ocupacao: lead.ocupacao,
+      consentimento: lead.consentimento, hp: lead.hp, resultado: 'Baixou a Ferramenta da Virada', pontuacao: ''
+    }).then(function (r) {
+      $('b-wa').href = I.waLink('Olá, Kleber! Baixei a Ferramenta da Virada no site e quero ajuda para montar o meu plano de 2027.');
+      $('r-email').hidden = !(r && r.ok);
+      $('s-form').hidden = true; $('s-ok').hidden = false; window.scrollTo(0, 0);
+    });
+  });
+})();
+</script>
+</body>
+</html>
