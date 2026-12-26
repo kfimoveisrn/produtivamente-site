@@ -3,7 +3,7 @@
    Enquanto estiver vazio, as páginas funcionam normalmente, só não guardam os dados. */
 (function (root) {
   var CONFIG = {
-    ENDPOINT: '',                       // URL do app da web do Apps Script (termina em /exec)
+    ENDPOINT: 'https://script.google.com/macros/s/AKfycbyXYyE2sQwxnwqfUJd_fgwcqcyXuc8goV39MjPZfBCSjVFOzUEqoHr7ZBNJ2IbwLo1r/exec',                       // URL do app da web do Apps Script (termina em /exec)
     WHATSAPP: '5584994174808',          // WhatsApp do Kleber (mesmo número dos botões do site)
     SITE: 'https://eusouprodutivamente.com.br',
     INSTAGRAM: '@eusouprodutivamente'
