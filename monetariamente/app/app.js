@@ -171,6 +171,74 @@ function ler(nome, texto) {
   const r = /<OFX>|OFXHEADER/i.test(texto) || /\.ofx$/i.test(nome) ? lerOFX(texto) : lerCSV(texto);
   return r;
 }
+async function pdfLinhas(f, maxPag) {
+  const pdfjs = await carregarLib('libs/pdf.min.js', 'pdfjsLib');
+  pdfjs.GlobalWorkerOptions.workerSrc = 'libs/pdf.worker.min.js';
+  const dados = new Uint8Array(await f.arrayBuffer());
+  let doc, senha;
+  for (let tent = 0; tent < 4; tent++) {
+    try { doc = await pdfjs.getDocument({data: dados.slice(), password: senha}).promise; break; }
+    catch (e) {
+      if (e && e.name === 'PasswordException') {
+        senha = prompt(tent ? 'Senha incorreta. Tente de novo (muitos bancos usam os números do CPF):' : 'Este PDF tem senha. Digite a senha do arquivo (muitos bancos usam os números do CPF). Ela fica só neste aparelho.');
+        if (senha === null) return null;
+        continue;
+      }
+      throw e;
+    }
+  }
+  if (!doc) return null;
+  const linhas = [];
+  for (let p = 1; p <= Math.min(doc.numPages, maxPag || 30); p++) {
+    const tc = await (await doc.getPage(p)).getTextContent(), porY = {};
+    for (const it of tc.items) { if (!it.str || !it.str.trim()) continue; const y = Math.round(it.transform[5] / 2) * 2; (porY[y] = porY[y] || []).push([it.transform[4], it.str]); }
+    Object.keys(porY).map(Number).sort((a, b) => b - a).forEach(y => linhas.push(porY[y].sort((a, b) => a[0] - b[0]).map(x => x[1]).join(' ').replace(/\s+/g, ' ').trim()));
+  }
+  return linhas;
+}
+const MESES_PDF = {JAN: 1, FEV: 2, MAR: 3, ABR: 4, MAI: 5, JUN: 6, JUL: 7, AGO: 8, SET: 9, OUT: 10, NOV: 11, DEZ: 12};
+function lerExtratoPDF(linhas) {
+  const tudo = norm(linhas.join(' ')), hoje = new Date();
+  const anos = {}; (tudo.match(/\b20\d{2}\b/g) || []).forEach(a => { if (+a <= hoje.getFullYear() + 1) anos[a] = (anos[a] || 0) + 1; });
+  const anoBase = +(Object.keys(anos).sort((a, b) => anos[b] - anos[a])[0] || hoje.getFullYear());
+  const cartao = /FATURA|CARTAO DE CREDITO|LIMITE DISPONIVEL|PAGAMENTO MINIMO|VENCIMENTO DA FATURA/.test(tudo);
+  const DIN = /(?:^|\s)(-\s?)?(?:R\$\s?)?(\d{1,3}(?:\.\d{3})*,\d{2})(\s?-|\s?[DC](?![A-Za-z]))?(?=\s|$)/g;
+  const PULA = /^(SALDO|TOTAL|SUBTOTAL|LIMITE|PAGAMENTO MINIMO|VALOR MINIMO|ENCARGOS|JUROS DO ROTATIVO|DATA|HISTORICO|LANCAMENTOS|PAGINA|PAG |CPF|AGENCIA|CONTA)/;
+  const rows = [];
+  let algumNeg = false;
+  for (const l of linhas) {
+    let m = l.match(/^(\d{1,2})[\/.-](\d{1,2})(?:[\/.-](\d{2,4}))?\s+(.*)$/), dia, mes, ano, resto;
+    if (m) { dia = +m[1]; mes = +m[2]; ano = m[3] ? (m[3].length === 2 ? 2000 + +m[3] : +m[3]) : null; resto = m[4]; }
+    else if ((m = l.match(/^(\d{1,2})\s+(JAN|FEV|MAR|ABR|MAI|JUN|JUL|AGO|SET|OUT|NOV|DEZ)[A-Z]*\.?(?:\s+(\d{4}))?\s+(.*)$/i))) { dia = +m[1]; mes = MESES_PDF[m[2].toUpperCase()]; ano = m[3] ? +m[3] : null; resto = m[4]; }
+    else continue;
+    if (!(dia >= 1 && dia <= 31 && mes >= 1 && mes <= 12)) continue;
+    const vals = [...resto.matchAll(DIN)];
+    if (!vals.length) continue;
+    const v0 = vals[0], neg = !!(v0[1] || (v0[3] && /-|D/i.test(v0[3])));
+    const pos = !!(v0[3] && /C/i.test(v0[3]));
+    let desc = resto.slice(0, v0.index).replace(/\s+/g, ' ').trim();
+    if (!desc && vals.length) desc = resto.replace(DIN, ' ').trim();
+    desc = desc.replace(/\s+\d{1,2}\/\d{1,2}$/, ' ').trim() || 'Movimento';
+    const parc = resto.match(/\b(\d{1,2})\s?\/\s?(\d{1,2})\b/);
+    if (PULA.test(norm(desc))) continue;
+    let y = ano || anoBase;
+    let data = `${y}-${pad(mes)}-${pad(dia)}`;
+    if (!ano && pd(data) - hoje > 40 * 864e5) data = `${y - 1}-${pad(mes)}-${pad(dia)}`;
+    const valor = valorBR(v0[2]);
+    if (!(valor > 0)) continue;
+    if (neg) algumNeg = true;
+    rows.push({data, desc: desc.slice(0, 90), bruto: valor, neg, pos, parcela: parc ? parc[0].replace(/\s/g, '') : ''});
+  }
+  const CRED = /RECEBID|CREDITO|SALARIO|DEPOSITO|ESTORNO|RENDIMENTO|DEVOLU|REEMBOLSO|TED RECEB|DOC RECEB|PIX REC|RESGATE/;
+  for (const r of rows) {
+    if (cartao) r.valor = r.neg ? -r.bruto : r.bruto; // compra positiva na fatura; o app inverte
+    else if (r.neg) r.valor = -r.bruto;
+    else if (r.pos || algumNeg) r.valor = r.bruto;
+    else r.valor = CRED.test(norm(r.desc)) ? r.bruto : -r.bruto;
+    r.marcado = true;
+  }
+  return {rows, cartao, pdf: true};
+}
 
 
 /* ---------- Análises ---------- */
@@ -793,15 +861,8 @@ function posicoesDeTabela(linhas, aba) {
 async function lerPosicaoArquivo(f) {
   const nome = f.name.toLowerCase();
   if (/\.pdf$/.test(nome)) {
-    const pdfjs = await carregarLib('libs/pdf.min.js', 'pdfjsLib');
-    pdfjs.GlobalWorkerOptions.workerSrc = 'libs/pdf.worker.min.js';
-    const doc = await pdfjs.getDocument({data: new Uint8Array(await f.arrayBuffer())}).promise;
-    const linhas = [];
-    for (let p = 1; p <= Math.min(doc.numPages, 20); p++) {
-      const tc = await (await doc.getPage(p)).getTextContent(), porY = {};
-      for (const it of tc.items) { const y = Math.round(it.transform[5]); (porY[y] = porY[y] || []).push([it.transform[4], it.str]); }
-      Object.keys(porY).map(Number).sort((a, b) => b - a).forEach(y => linhas.push(porY[y].sort((a, b) => a[0] - b[0]).map(x => x[1]).join(' ').replace(/\s+/g, ' ').trim()));
-    }
+    const linhas = await pdfLinhas(f, 20);
+    if (!linhas) return {itens: [], pdf: true};
     const out = [];
     for (const l of linhas) {
       const m = l.match(/^(.*?[A-Za-zÀ-ú].*?)\s+(?:R\$\s*)?(-?\d{1,3}(?:\.\d{3})*,\d{2})(?:\s.*)?$/);
@@ -1298,13 +1359,13 @@ TELAS.importar = () => {
     return `<section class="card"><h3>${esc(p.nome)}</h3><p class="small mute" style="margin-top:4px">${p.rows.length} movimentos de ${pd(ds[0]).toLocaleDateString('pt-BR')} a ${pd(ds[ds.length - 1]).toLocaleDateString('pt-BR')}</p>
       <label class="row small" style="gap:8px;margin:12px 0"><input type="checkbox" id="cart" ${p.cartao ? 'checked' : ''} style="width:22px;height:22px"> É fatura de cartão (as compras aparecem com valor positivo)</label>
       <label class="f" for="cta">Conta ou cartão</label><select class="i" id="cta">${S.contas.map(c => `<option value="${c.id}" ${(p.cartao ? c.tipo === 'cartao' : c.tipo === 'conta') ? 'selected' : ''}>${esc(c.nome)}</option>`).join('')}<option value="">Sem conta</option></select>
-      <div class="day">Primeiros movimentos</div><ul class="list" id="prev"></ul>
-      <div class="actions"><button class="btn" id="imp">Importar ${p.rows.length} movimentos</button><button class="btn sec" id="canc">Cancelar</button></div></section>`;
+      ${p.pdf ? `<p class="note" style="margin-top:10px">Lido de um PDF. Confira a lista: desmarque o que não é movimento e toque no valor para trocar entrada por saída.</p><div class="day">Movimentos encontrados</div>` : '<div class="day">Primeiros movimentos</div>'}<ul class="list" id="prev"></ul>
+      <div class="actions"><button class="btn" id="imp">Importar ${p.pdf ? p.rows.filter(r => r.marcado).length : p.rows.length} movimentos</button><button class="btn sec" id="canc">Cancelar</button></div></section>`;
   }
   return `<section class="card"><h3>Como baixar o arquivo</h3><ol class="steps" style="margin-top:10px">
     <li>Abra o app ou o site do seu banco ou do cartão.</li><li>Procure por <b>extrato</b> ou <b>fatura</b> e a opção de <b>exportar</b> ou <b>baixar</b>.</li>
-    <li>Escolha o formato <b>OFX</b> ou <b>CSV</b> e salve o arquivo no celular ou no computador.</li><li>Volte aqui e escolha o arquivo.</li></ol>
-    <label class="btn full" style="margin-top:6px">Escolher arquivo<input type="file" id="arq" accept=".ofx,.csv,.txt,text/csv" hidden></label>
+    <li>Se puder escolher, prefira <b>OFX</b> ou <b>CSV</b>. O <b>PDF</b> também funciona, e você confere as linhas antes de salvar.</li><li>Volte aqui e escolha o arquivo.</li></ol>
+    <label class="btn full" style="margin-top:6px">Escolher arquivo<input type="file" id="arq" accept=".ofx,.csv,.txt,.pdf,text/csv,application/pdf" hidden></label>
     <p class="note" style="margin-top:10px">O arquivo é lido aqui mesmo, no seu aparelho. Nada é enviado para a internet.</p></section>
   <section class="card"><h3>Quer testar antes?</h3><p class="small mute" style="margin-top:4px">Use um arquivo de exemplo para ver como funciona.</p>
     <div class="actions" style="margin-top:8px"><button class="btn sec" id="ex1">Extrato de exemplo</button><button class="btn sec" id="ex2">Fatura de exemplo</button></div></section>`;
@@ -1312,13 +1373,23 @@ TELAS.importar = () => {
 LIGAR.importar = el => {
   if (importPendente) {
     const prev = el.querySelector('#prev'), cart = el.querySelector('#cart');
-    const desenha = () => { const inv = cart.checked; prev.innerHTML = importPendente.rows.slice(0, 5).map(r => { const v = inv ? -r.valor : r.valor; return `<li style="cursor:default"><div class="d"><b>${esc(r.desc)}</b><span>${pd(r.data).toLocaleDateString('pt-BR')} · ${catOf(categorizar(r.desc, v)).n}</span></div><div class="a ${v > 0 ? 'in' : ''}">${brl(v)}</div></li>`; }).join(''); };
+    const P = importPendente;
+    const desenha = () => {
+      const inv = cart.checked;
+      const lista = P.pdf ? P.rows : P.rows.slice(0, 5);
+      prev.innerHTML = lista.map((r, i) => { const v = inv ? -r.valor : r.valor; return `<li style="cursor:default;${P.pdf && !r.marcado ? 'opacity:.45' : ''}">${P.pdf ? `<input type="checkbox" data-mk="${i}" ${r.marcado ? 'checked' : ''} style="width:22px;height:22px;margin-right:10px;flex:none">` : ''}<div class="d"><b>${esc(r.desc)}</b><span>${pd(r.data).toLocaleDateString('pt-BR')} · ${catOf(categorizar(r.desc, v)).n}${r.parcela ? ' · parcela ' + esc(r.parcela) : ''}</span></div><div class="a ${v > 0 ? 'in' : ''}" ${P.pdf ? `data-sg="${i}" style="cursor:pointer"` : ''}>${brl(v)}</div></li>`; }).join('');
+      if (P.pdf) {
+        prev.querySelectorAll('[data-mk]').forEach(c => c.onchange = () => { P.rows[+c.dataset.mk].marcado = c.checked; desenha(); el.querySelector('#imp').textContent = `Importar ${P.rows.filter(r => r.marcado).length} movimentos`; });
+        prev.querySelectorAll('[data-sg]').forEach(a => a.onclick = () => { const r = P.rows[+a.dataset.sg]; r.valor = -r.valor; desenha(); });
+      }
+    };
     cart.onchange = desenha; desenha();
     el.querySelector('#canc').onclick = () => { importPendente = null; render(); };
     el.querySelector('#imp').onclick = () => {
       const inv = cart.checked, conta = el.querySelector('#cta').value, vistos = new Set(S.tx.map(t => t.h).filter(Boolean)), cont = {};
       let n = 0, rep = 0;
       for (const r of importPendente.rows) {
+        if (importPendente.pdf && !r.marcado) continue;
         const v = inv ? -r.valor : r.valor, base = `${r.data}|${v.toFixed(2)}|${norm(r.desc)}`;
         cont[base] = (cont[base] || 0) + 1; const h = base + '|' + cont[base];
         if (vistos.has(h)) { rep++; continue; }
@@ -1335,7 +1406,17 @@ LIGAR.importar = el => {
     if (!r.rows.length) { toast('Não encontrei movimentos neste arquivo. Confira se é OFX ou CSV.'); return; }
     importPendente = {nome, rows: r.rows, cartao: r.cartao}; render();
   };
-  el.querySelector('#arq').onchange = e => { const f = e.target.files[0]; if (!f) return; const rd = new FileReader(); rd.onload = () => abrir(f.name, rd.result); rd.readAsText(f, /\.ofx$/i.test(f.name) ? 'windows-1252' : 'utf-8'); };
+  const abrirPDF = async f => {
+    toast('Lendo o PDF...');
+    let linhas;
+    try { linhas = await pdfLinhas(f, 30); } catch (e) { toast('Não consegui abrir este PDF.'); return; }
+    if (!linhas) return;
+    if (!linhas.length) { toast('Este PDF parece ser uma imagem, sem texto. Tente baixar o extrato em OFX, CSV ou outro PDF.'); return; }
+    const r = lerExtratoPDF(linhas);
+    if (!r.rows.length) { toast('Não encontrei movimentos neste PDF. Se puder, baixe o extrato em OFX ou CSV.'); return; }
+    importPendente = {nome: f.name, rows: r.rows, cartao: r.cartao, pdf: true}; render();
+  };
+  el.querySelector('#arq').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; if (/\.pdf$/i.test(f.name) || f.type === 'application/pdf') { abrirPDF(f); return; } const rd = new FileReader(); rd.onload = () => abrir(f.name, rd.result); rd.readAsText(f, /\.ofx$/i.test(f.name) ? 'windows-1252' : 'utf-8'); };
   el.querySelector('#ex1').onclick = () => abrir('extrato-exemplo.csv', exemploExtrato());
   el.querySelector('#ex2').onclick = () => abrir('fatura-exemplo.csv', exemploFatura());
 };
