@@ -61,6 +61,8 @@ h2{font-size:clamp(28px,4vw,40px);line-height:1.15;margin:0 0 14px;letter-spacin
 .steps .card:before{counter-increment:n;content:counter(n);display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--gold);color:#0b1b33;font-weight:800}
 .offer{max-width:620px;margin:0 auto;text-align:center;background:linear-gradient(180deg,rgba(242,194,48,.12),rgba(255,255,255,.03));border:1px solid rgba(242,194,48,.45);border-radius:24px;padding:38px 28px}
 .offer .list{text-align:left;margin:22px 0 26px}
+.pay{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.pay .btn{flex:1 1 220px}
 .note{font-size:13px;color:var(--mute);margin-top:14px}
 .author{display:grid;grid-template-columns:260px 1fr;gap:36px;align-items:center}
 .author img{width:100%;border-radius:20px;border:1px solid var(--line)}
@@ -161,7 +163,7 @@ footer{padding:36px 0 110px;color:var(--mute);font-size:13px;border-top:1px soli
       <li>Desafio 21 Dias dentro do app</li>
       <li>Manual, perguntas frequentes e guia de cobrança indevida</li>
     </ul>
-    <a class="btn" data-comprar href="#">Comprar agora por R$ 97</a>
+    <div class="pay"><a class="btn" data-pix href="#">Pagar R$ 97 no Pix</a><a class="btn ghost" data-cartao href="#">Cartão em até 10x de R$ 9,70</a></div>
     <p class="note">Pagamento único, sem mensalidade. Garantia de 7 dias: se não fizer sentido para você, devolvemos o valor.</p>
   </div>
 </div></section>
@@ -196,8 +198,11 @@ footer{padding:36px 0 110px;color:var(--mute);font-size:13px;border-top:1px soli
 
 <script>
 /* Link do checkout do Asaas: cole aqui quando o link de pagamento estiver criado. */
-const CHECKOUT = 'https://www.asaas.com/000/c/ox2h5ivrn7kjhde8';
-document.querySelectorAll('[data-comprar]').forEach(a => { if (CHECKOUT) { a.href = CHECKOUT; a.target = '_blank'; a.rel = 'noopener'; } else a.href = '#oferta'; });
+const PIX = 'https://www.asaas.com/000/c/ibgn3me9yxfipvmn';
+const CARTAO = 'https://www.asaas.com/000/c/ox2h5ivrn7kjhde8';
+document.querySelectorAll('[data-comprar]').forEach(a => { a.href = '#oferta'; });
+document.querySelectorAll('[data-pix]').forEach(a => { a.href = PIX; a.target = '_blank'; a.rel = 'noopener'; });
+document.querySelectorAll('[data-cartao]').forEach(a => { a.href = CARTAO; a.target = '_blank'; a.rel = 'noopener'; });
 </script>
 </body>
 </html>
