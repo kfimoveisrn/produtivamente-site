@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Monetariamente | Saiba para onde vai cada real</title>
+<meta name="description" content="Monetariamente: o app da Produtivamente para organizar o seu dinheiro. Importa extrato e fatura, acha assinaturas esquecidas e cobranças em dobro, e guarda tudo só no seu aparelho.">
+<meta property="og:title" content="Monetariamente | Saiba para onde vai cada real">
+<meta property="og:description" content="Importe o extrato e a fatura e veja para onde foi cada real. Pagamento único, sem mensalidade.">
+<meta name="theme-color" content="#0d2a52">
+<link rel="icon" type="image/png" href="assets/icone-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&family=Playfair+Display:ital,wght@1,500&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0d2a52;--navy2:#163a6e;--deep:#081c38;--gold:#f2c230;--gold2:#d9a91a;--ink:#f4f1ea;--mute:#c4cede;--line:rgba(255,255,255,.12)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--deep);color:var(--ink);line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.wrap{max-width:1080px;margin:0 auto;padding:0 22px}
+header{position:sticky;top:0;z-index:5;background:rgba(8,28,56,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;height:62px}
+header img{height:30px}
+.btn{display:inline-block;background:var(--gold);color:#0b1b33;font-weight:800;text-decoration:none;padding:15px 26px;border-radius:12px;border:0;font-size:16px;cursor:pointer;transition:transform .15s}
+.btn:hover{transform:translateY(-1px)}
+.btn.sm{padding:10px 16px;font-size:14px}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.hero{background:radial-gradient(1200px 500px at 80% -10%,rgba(242,194,48,.16),transparent 60%),linear-gradient(180deg,var(--navy),var(--deep));padding:64px 0 72px}
+.hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:44px;align-items:center}
+.kick{display:inline-block;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}
+h1{font-size:clamp(34px,5.4vw,56px);line-height:1.08;margin:12px 0 16px;letter-spacing:-.02em}
+h1 em,h2 em{font-family:'Playfair Display',serif;font-weight:500;color:var(--gold)}
+.lead{font-size:18px;color:var(--mute);max-width:560px}
+.price{margin:26px 0 18px;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.price s{color:var(--mute);font-size:18px}
+.price b{font-size:44px;letter-spacing:-.02em}
+.price small{color:var(--mute);font-size:14px;width:100%}
+.phone{justify-self:center;width:300px;border-radius:38px;background:#f3f6fb;padding:14px;box-shadow:0 30px 80px rgba(0,0,0,.45),0 0 0 10px #0b1b33}
+.ph-top{display:flex;align-items:center;gap:8px;background:var(--navy);color:#fff;border-radius:22px 22px 0 0;padding:14px 16px;font-weight:700;font-size:14px}
+.ph-top img{width:24px;height:24px;border-radius:6px}
+.ph-body{padding:12px;color:#14223a;font-size:12px}
+.ph-hero{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;border-radius:14px;padding:12px;margin-bottom:10px}
+.ph-hero .k{opacity:.8;font-size:11px}.ph-hero .v{font-size:22px;font-weight:800}
+.ph-row{display:flex;justify-content:space-between;background:#fff;border-radius:10px;padding:9px 10px;margin-top:7px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.ph-row b{font-weight:700}.out{color:#b3372b}.in{color:#1d7a4a}
+.ph-alert{background:#fff7dc;border:1px solid #f0d27a;border-radius:10px;padding:9px 10px;margin-top:10px}
+section{padding:72px 0}
+section.alt{background:var(--navy)}
+h2{font-size:clamp(28px,4vw,40px);line-height:1.15;margin:0 0 14px;letter-spacing:-.01em}
+.sub{color:var(--mute);font-size:17px;max-width:680px;margin:0 0 34px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.card{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:18px;padding:22px}
+.card h3{margin:10px 0 6px;font-size:17px}
+.card p{margin:0;color:var(--mute);font-size:15px}
+.ico{width:42px;height:42px;border-radius:12px;background:rgba(242,194,48,.14);display:grid;place-items:center;color:var(--gold);font-weight:800}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
+.list{list-style:none;padding:0;margin:0}
+.list li{padding:12px 0 12px 34px;border-bottom:1px solid var(--line);position:relative}
+.list li:before{content:"✓";position:absolute;left:0;top:11px;color:var(--gold);font-weight:800}
+.steps{counter-reset:n;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.steps .card:before{counter-increment:n;content:counter(n);display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--gold);color:#0b1b33;font-weight:800}
+.offer{max-width:620px;margin:0 auto;text-align:center;background:linear-gradient(180deg,rgba(242,194,48,.12),rgba(255,255,255,.03));border:1px solid rgba(242,194,48,.45);border-radius:24px;padding:38px 28px}
+.offer .list{text-align:left;margin:22px 0 26px}
+.note{font-size:13px;color:var(--mute);margin-top:14px}
+.author{display:grid;grid-template-columns:260px 1fr;gap:36px;align-items:center}
+.author img{width:100%;border-radius:20px;border:1px solid var(--line)}
+details{border-bottom:1px solid var(--line);padding:16px 0}
+summary{cursor:pointer;font-weight:700;font-size:16px;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"+";float:right;color:var(--gold);font-weight:800}
+details[open] summary:after{content:"–"}
+details p{color:var(--mute);margin:10px 0 0}
+footer{padding:36px 0 110px;color:var(--mute);font-size:13px;border-top:1px solid var(--line)}
+.bar{position:fixed;left:0;right:0;bottom:0;background:rgba(8,28,56,.96);border-top:1px solid var(--line);padding:12px 18px calc(12px + env(safe-area-inset-bottom));display:none;align-items:center;justify-content:space-between;gap:12px;z-index:6}
+.bar b{font-size:18px}.bar s{color:var(--mute);font-size:13px;margin-right:6px}
+@media (max-width:880px){
+  .hero .wrap,.two,.author{grid-template-columns:1fr}
+  .grid{grid-template-columns:1fr 1fr}
+  .steps{grid-template-columns:1fr}
+  .phone{width:270px;margin-top:10px}
+  .author img{max-width:240px}
+  .bar{display:flex}
+}
+@media (max-width:520px){.grid{grid-template-columns:1fr}.hero{padding:40px 0 56px}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><img src="assets/logo-produtivamente.png" alt="Produtivamente"><a class="btn sm" href="#oferta">Quero o meu</a></div></header>
+
+<div class="hero"><div class="wrap">
+  <div>
+    <span class="kick">Monetariamente, um app da Produtivamente</span>
+    <h1>Saiba para onde vai <em>cada real</em> do seu mês.</h1>
+    <p class="lead">Importe o extrato do banco e a fatura do cartão. O Monetariamente separa tudo por categoria, acha as assinaturas esquecidas e as cobranças em dobro, e mostra a evolução do seu patrimônio. Tudo guardado só no seu celular.</p>
+    <div class="price"><s>De R$ 147</s><b>R$ 97</b><small>Preço de lançamento até 31 de janeiro. Pagamento único, sem mensalidade.</small></div>
+    <a class="btn" data-comprar href="#oferta">Quero o Monetariamente</a>
+    <a class="btn ghost" href="#como" style="margin-left:8px">Como funciona</a>
+  </div>
+  <div class="phone" aria-hidden="true">
+    <div class="ph-top"><img src="assets/icone-192.png" alt="">Monetariamente</div>
+    <div class="ph-body">
+      <div class="ph-hero"><div class="k">Sobra do mês</div><div class="v">R$ 1.519</div><div class="k">15,5% da renda</div></div>
+      <div class="ph-row"><span>Mercado</span><b class="out">-R$ 1.240</b></div>
+      <div class="ph-row"><span>Alimentação fora</span><b class="out">-R$ 860</b></div>
+      <div class="ph-row"><span>Assinaturas</span><b class="out">-R$ 312</b></div>
+      <div class="ph-row"><span>Investimentos</span><b class="in">+R$ 2.230</b></div>
+      <div class="ph-alert"><b>Raio-X:</b> 2 cobranças parecem repetidas na fatura.</div>
+    </div>
+  </div>
+</div></div>
+
+<section><div class="wrap">
+  <h2>O dinheiro não some de uma vez. <em>Ele sai em pedaços.</em></h2>
+  <p class="sub">Uma assinatura que você esqueceu, uma tarifa do banco, um delivery que virou rotina. Separado, parece pouco. Somado no fim do mês, vira uma parcela de carro. O Monetariamente mostra esses pedaços para você decidir o que fica.</p>
+  <div class="grid">
+    <div class="card"><div class="ico">1</div><h3>Importa o extrato</h3><p>Lê o arquivo do banco e da fatura (OFX ou CSV) e separa por categoria sozinho.</p></div>
+    <div class="card"><div class="ico">2</div><h3>Raio-X de cobranças</h3><p>Aponta o que se repete todo mês e o que parece cobrado em dobro, com o passo a passo para contestar.</p></div>
+    <div class="card"><div class="ico">3</div><h3>Painel do mês</h3><p>Renda, despesas, sobra, cartões contra a meta e para onde foi o dinheiro, em gráficos simples.</p></div>
+    <div class="card"><div class="ico">4</div><h3>Patrimônio</h3><p>Investimentos, consórcios, imóvel na planta e bens em pagamento, com a posição da B3 importada pelo Excel.</p></div>
+    <div class="card"><div class="ico">5</div><h3>Dívidas</h3><p>Saldo, parcelas, juros, quando cada uma acaba e qual quitar primeiro.</p></div>
+    <div class="card"><div class="ico">6</div><h3>Score e milhas</h3><p>Acompanhe a evolução do seu score e os pontos dos cartões antes que vençam.</p></div>
+    <div class="card"><div class="ico">7</div><h3>Sonhos e metas</h3><p>Reserva, viagem, troca de carro: quanto falta e quanto guardar por mês.</p></div>
+    <div class="card"><div class="ico">21</div><h3>Desafio 21 Dias</h3><p>Uma missão curta por dia, com pontos, sequência e selo de conclusão.</p></div>
+  </div>
+</div></section>
+
+<section class="alt"><div class="wrap two">
+  <div>
+    <span class="kick">Privacidade</span>
+    <h2>Seus números <em>não saem do seu celular.</em></h2>
+    <p class="sub" style="margin-bottom:0">O Monetariamente não pede senha de banco e não se conecta à sua conta. Você baixa o extrato, importa, e o app organiza no próprio aparelho. Nem a Produtivamente vê os seus dados.</p>
+  </div>
+  <ul class="list">
+    <li>Sem senha de banco e sem conexão com a sua conta</li>
+    <li>Dados guardados só no seu aparelho</li>
+    <li>Cópia de segurança em arquivo, quando você quiser</li>
+    <li>Funciona no celular e no computador, com ícone na tela inicial</li>
+  </ul>
+</div></section>
+
+<section id="como"><div class="wrap">
+  <h2>Como funciona</h2>
+  <p class="sub">Da compra ao primeiro painel em poucos minutos.</p>
+  <div class="steps">
+    <div class="card"><h3>Compre na página</h3><p>No cartão ou no Pix, pelo checkout seguro do Asaas.</p></div>
+    <div class="card"><h3>Receba o acesso</h3><p>Em poucos minutos chega no seu e-mail o link do app, o manual e as perguntas frequentes.</p></div>
+    <div class="card"><h3>Ative e importe</h3><p>Entre com o seu e-mail e CPF, instale o ícone e importe o primeiro extrato.</p></div>
+  </div>
+</div></section>
+
+<section class="alt" id="oferta"><div class="wrap">
+  <div class="offer">
+    <span class="kick">Preço de lançamento</span>
+    <h2 style="margin-top:8px">Monetariamente</h2>
+    <div class="price" style="justify-content:center"><s>De R$ 147</s><b>R$ 97</b><small>Até 31 de janeiro. A partir de 1º de fevereiro, R$ 147.</small></div>
+    <ul class="list">
+      <li>App completo no celular e no computador (2 aparelhos)</li>
+      <li>Importação de extrato, fatura e posição de investimentos</li>
+      <li>Raio-X de assinaturas e cobranças em dobro</li>
+      <li>Patrimônio, dívidas, score, milhas, sonhos e metas</li>
+      <li>Desafio 21 Dias dentro do app</li>
+      <li>Manual, perguntas frequentes e guia de cobrança indevida</li>
+    </ul>
+    <a class="btn" data-comprar href="#">Comprar agora por R$ 97</a>
+    <p class="note">Pagamento único, sem mensalidade. Garantia de 7 dias: se não fizer sentido para você, devolvemos o valor.</p>
+  </div>
+</div></section>
+
+<section><div class="wrap author">
+  <img src="assets/kleber-retrato.jpg" alt="Kleber Fernandes">
+  <div>
+    <span class="kick">Quem criou</span>
+    <h2>Kleber Fernandes</h2>
+    <p class="sub" style="margin-bottom:0">Criador da Produtivamente e autor de três livros sobre produtividade e alta performance. O Monetariamente leva para o dinheiro o mesmo método das Masterclasses e do Desafio 21 Dias: enxergar, cortar o que não faz sentido e planejar, um passo por vez.</p>
+  </div>
+</div></section>
+
+<section class="alt"><div class="wrap" style="max-width:760px">
+  <h2>Perguntas frequentes</h2>
+  <details><summary>Preciso dar a senha do meu banco?</summary><p>Não. Você baixa o extrato e a fatura no app ou no site do seu banco e importa o arquivo. O Monetariamente nunca pede senha de banco.</p></details>
+  <details><summary>Meus dados ficam com a Produtivamente?</summary><p>Não. Tudo fica guardado só no seu aparelho. Para conferir a licença, o app usa apenas o e-mail e o CPF da compra.</p></details>
+  <details><summary>Funciona no iPhone e no Android?</summary><p>Sim, e também no computador. Você abre o link no navegador e instala o ícone na tela inicial, como um app.</p></details>
+  <details><summary>Posso usar em mais de um aparelho?</summary><p>Sim, em 2 aparelhos, por exemplo o celular e o computador. Para trocar de celular, é só desativar no antigo ou falar com o suporte.</p></details>
+  <details><summary>Quais bancos funcionam?</summary><p>Os que deixam baixar o extrato em OFX ou CSV, que são a maioria dos grandes bancos e bancos digitais. Se o seu banco não tiver, dá para lançar à mão.</p></details>
+  <details><summary>O app indica investimentos?</summary><p>Não. Ele organiza o que você já tem e mostra a evolução. Não recomenda onde investir.</p></details>
+  <details><summary>Tem mensalidade?</summary><p>Não. Você paga uma vez e usa a versão comprada sem prazo.</p></details>
+  <details><summary>E se eu não gostar?</summary><p>Você tem 7 dias de garantia. É só pedir pelo WhatsApp da Produtivamente que devolvemos o valor.</p></details>
+</div></section>
+
+<footer><div class="wrap">
+  <p>Monetariamente é um produto da Produtivamente, KF Consultoria e Treinamentos Ltda. O app organiza informações financeiras pessoais e não faz recomendação de investimentos.</p>
+  <p><a href="https://eusouprodutivamente.com.br/privacidade/">Política de privacidade</a> · <a href="https://wa.me/5584994174808" target="_blank" rel="noopener">Suporte no WhatsApp</a></p>
+</div></footer>
+
+<div class="bar"><div><s>R$ 147</s><b>R$ 97</b></div><a class="btn sm" data-comprar href="#oferta">Comprar agora</a></div>
+
+<script>
+/* Link do checkout do Asaas: cole aqui quando o link de pagamento estiver criado. */
+const CHECKOUT = 'https://www.asaas.com/000/c/ox2h5ivrn7kjhde8';
+document.querySelectorAll('[data-comprar]').forEach(a => { if (CHECKOUT) { a.href = CHECKOUT; a.target = '_blank'; a.rel = 'noopener'; } else a.href = '#oferta'; });
+</script>
+</body>
+</html>

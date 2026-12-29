@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Monetariamente | Pagamento recebido</title>
+<meta name="description" content="Monetariamente: o app da Produtivamente para organizar o seu dinheiro. Importa extrato e fatura, acha assinaturas esquecidas e cobranças em dobro, e guarda tudo só no seu aparelho.">
+<meta property="og:title" content="Monetariamente | Saiba para onde vai cada real">
+<meta property="og:description" content="Importe o extrato e a fatura e veja para onde foi cada real. Pagamento único, sem mensalidade.">
+<meta name="theme-color" content="#0d2a52">
+<link rel="icon" type="image/png" href="assets/icone-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&family=Playfair+Display:ital,wght@1,500&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0d2a52;--navy2:#163a6e;--deep:#081c38;--gold:#f2c230;--gold2:#d9a91a;--ink:#f4f1ea;--mute:#c4cede;--line:rgba(255,255,255,.12)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--deep);color:var(--ink);line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.wrap{max-width:1080px;margin:0 auto;padding:0 22px}
+header{position:sticky;top:0;z-index:5;background:rgba(8,28,56,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;height:62px}
+header img{height:30px}
+.btn{display:inline-block;background:var(--gold);color:#0b1b33;font-weight:800;text-decoration:none;padding:15px 26px;border-radius:12px;border:0;font-size:16px;cursor:pointer;transition:transform .15s}
+.btn:hover{transform:translateY(-1px)}
+.btn.sm{padding:10px 16px;font-size:14px}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.hero{background:radial-gradient(1200px 500px at 80% -10%,rgba(242,194,48,.16),transparent 60%),linear-gradient(180deg,var(--navy),var(--deep));padding:64px 0 72px}
+.hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:44px;align-items:center}
+.kick{display:inline-block;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}
+h1{font-size:clamp(34px,5.4vw,56px);line-height:1.08;margin:12px 0 16px;letter-spacing:-.02em}
+h1 em,h2 em{font-family:'Playfair Display',serif;font-weight:500;color:var(--gold)}
+.lead{font-size:18px;color:var(--mute);max-width:560px}
+.price{margin:26px 0 18px;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.price s{color:var(--mute);font-size:18px}
+.price b{font-size:44px;letter-spacing:-.02em}
+.price small{color:var(--mute);font-size:14px;width:100%}
+.phone{justify-self:center;width:300px;border-radius:38px;background:#f3f6fb;padding:14px;box-shadow:0 30px 80px rgba(0,0,0,.45),0 0 0 10px #0b1b33}
+.ph-top{display:flex;align-items:center;gap:8px;background:var(--navy);color:#fff;border-radius:22px 22px 0 0;padding:14px 16px;font-weight:700;font-size:14px}
+.ph-top img{width:24px;height:24px;border-radius:6px}
+.ph-body{padding:12px;color:#14223a;font-size:12px}
+.ph-hero{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;border-radius:14px;padding:12px;margin-bottom:10px}
+.ph-hero .k{opacity:.8;font-size:11px}.ph-hero .v{font-size:22px;font-weight:800}
+.ph-row{display:flex;justify-content:space-between;background:#fff;border-radius:10px;padding:9px 10px;margin-top:7px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.ph-row b{font-weight:700}.out{color:#b3372b}.in{color:#1d7a4a}
+.ph-alert{background:#fff7dc;border:1px solid #f0d27a;border-radius:10px;padding:9px 10px;margin-top:10px}
+section{padding:72px 0}
+section.alt{background:var(--navy)}
+h2{font-size:clamp(28px,4vw,40px);line-height:1.15;margin:0 0 14px;letter-spacing:-.01em}
+.sub{color:var(--mute);font-size:17px;max-width:680px;margin:0 0 34px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.card{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:18px;padding:22px}
+.card h3{margin:10px 0 6px;font-size:17px}
+.card p{margin:0;color:var(--mute);font-size:15px}
+.ico{width:42px;height:42px;border-radius:12px;background:rgba(242,194,48,.14);display:grid;place-items:center;color:var(--gold);font-weight:800}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
+.list{list-style:none;padding:0;margin:0}
+.list li{padding:12px 0 12px 34px;border-bottom:1px solid var(--line);position:relative}
+.list li:before{content:"✓";position:absolute;left:0;top:11px;color:var(--gold);font-weight:800}
+.steps{counter-reset:n;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.steps .card:before{counter-increment:n;content:counter(n);display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--gold);color:#0b1b33;font-weight:800}
+.offer{max-width:620px;margin:0 auto;text-align:center;background:linear-gradient(180deg,rgba(242,194,48,.12),rgba(255,255,255,.03));border:1px solid rgba(242,194,48,.45);border-radius:24px;padding:38px 28px}
+.offer .list{text-align:left;margin:22px 0 26px}
+.note{font-size:13px;color:var(--mute);margin-top:14px}
+.author{display:grid;grid-template-columns:260px 1fr;gap:36px;align-items:center}
+.author img{width:100%;border-radius:20px;border:1px solid var(--line)}
+details{border-bottom:1px solid var(--line);padding:16px 0}
+summary{cursor:pointer;font-weight:700;font-size:16px;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"+";float:right;color:var(--gold);font-weight:800}
+details[open] summary:after{content:"–"}
+details p{color:var(--mute);margin:10px 0 0}
+footer{padding:36px 0 110px;color:var(--mute);font-size:13px;border-top:1px solid var(--line)}
+.bar{position:fixed;left:0;right:0;bottom:0;background:rgba(8,28,56,.96);border-top:1px solid var(--line);padding:12px 18px calc(12px + env(safe-area-inset-bottom));display:none;align-items:center;justify-content:space-between;gap:12px;z-index:6}
+.bar b{font-size:18px}.bar s{color:var(--mute);font-size:13px;margin-right:6px}
+@media (max-width:880px){
+  .hero .wrap,.two,.author{grid-template-columns:1fr}
+  .grid{grid-template-columns:1fr 1fr}
+  .steps{grid-template-columns:1fr}
+  .phone{width:270px;margin-top:10px}
+  .author img{max-width:240px}
+  .bar{display:flex}
+}
+@media (max-width:520px){.grid{grid-template-columns:1fr}.hero{padding:40px 0 56px}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><img src="assets/logo-produtivamente.png" alt="Produtivamente"></div></header>
+<section><div class="wrap" style="max-width:680px;text-align:center">
+  <span class="kick">Pagamento recebido</span>
+  <h1 style="font-size:clamp(30px,5vw,44px)">Seja bem-vindo ao <em>Monetariamente</em>.</h1>
+  <p class="sub" style="margin:0 auto 26px">Em até 15 minutos chega no seu e-mail o link do app, com o manual e as perguntas frequentes. Confira também a caixa de spam e promoções.</p>
+  <div class="card" style="text-align:left">
+    <h3>Para ativar</h3>
+    <ul class="list" style="margin-top:6px">
+      <li>Abra o link que chegou no e-mail</li>
+      <li>Entre com o e-mail e o CPF que você usou na compra</li>
+      <li>Instale o ícone na tela inicial do celular</li>
+      <li>Comece pela missão 1 do Desafio 21 Dias</li>
+    </ul>
+  </div>
+  <p class="note" style="margin-top:22px">Não chegou em 30 minutos? <a href="https://wa.me/5584994174808" target="_blank" rel="noopener">Fale com o suporte no WhatsApp</a>.</p>
+</div></section>
+</body>
+</html>
