@@ -96,6 +96,7 @@ function chave(desc) {
 function categorizar(desc, valor) {
   const n = norm(desc);
   for (const r of S.regras) if (n.includes(r.m)) return r.c;
+  if (/PAGAMENTO (DE |DA )?FATURA|PAGTO FATURA|PAG FATURA/.test(n)) return 'transferencias';
   for (const [cat, ws] of REGRAS_PADRAO) {
     if (valor < 0 && cat === 'receitas') continue;
     if (ws.some(w => n.includes(w))) return cat;
@@ -192,16 +193,33 @@ async function pdfLinhas(f, maxPag) {
   for (let p = 1; p <= Math.min(doc.numPages, maxPag || 30); p++) {
     const tc = await (await doc.getPage(p)).getTextContent(), porY = {};
     for (const it of tc.items) { if (!it.str || !it.str.trim()) continue; const y = Math.round(it.transform[5] / 2) * 2; (porY[y] = porY[y] || []).push([it.transform[4], it.str]); }
-    Object.keys(porY).map(Number).sort((a, b) => b - a).forEach(y => linhas.push(porY[y].sort((a, b) => a[0] - b[0]).map(x => x[1]).join(' ').replace(/\s+/g, ' ').trim()));
+    Object.keys(porY).map(Number).sort((a, b) => b - a).forEach(y => {
+      let seg = '';
+      for (const [, str] of porY[y].sort((a, b) => a[0] - b[0])) {
+        const ini = /^\s*\d{1,2}[\/.-]\d{1,2}([\/.-]\d{2,4})?(\s|$)/.test(str) || /^\s*\d{1,2}\s+(JAN|FEV|MAR|ABR|MAI|JUN|JUL|AGO|SET|OUT|NOV|DEZ)/i.test(str);
+        if (ini && /\d,\d{2}/.test(seg)) { linhas.push(seg.replace(/\s+/g, ' ').trim()); seg = ''; }
+        seg += ' ' + str;
+      }
+      if (seg.trim()) linhas.push(seg.replace(/\s+/g, ' ').trim());
+    });
   }
   return linhas;
 }
+function sugerirNomeConta(t, cartao) {
+  const n = norm(t), bancos = [['NUBANK', 'Nubank'], ['NU PAGAMENTOS', 'Nubank'], ['SANTANDER', 'Santander'], ['ITAU', 'Itaú'], ['BRADESCO', 'Bradesco'], ['CAIXA', 'Caixa'], ['BANCO DO BRASIL', 'Banco do Brasil'], ['BANCO INTER', 'Inter'], ['C6 BANK', 'C6'], ['PICPAY', 'PicPay'], ['MERCADO PAGO', 'Mercado Pago'], ['BTG', 'BTG'], ['XP ', 'XP'], ['SICOOB', 'Sicoob'], ['SICREDI', 'Sicredi'], ['NEON', 'Neon'], ['BANCO PAN', 'Pan'], ['NORDESTE', 'Banco do Nordeste']];
+  const b = bancos.find(([k]) => n.includes(k));
+  return ((cartao ? 'Cartão ' : 'Conta ') + (b ? b[1] : '')).trim();
+}
 const MESES_PDF = {JAN: 1, FEV: 2, MAR: 3, ABR: 4, MAI: 5, JUN: 6, JUL: 7, AGO: 8, SET: 9, OUT: 10, NOV: 11, DEZ: 12};
-function lerExtratoPDF(linhas) {
+function lerExtratoPDF(linhas, nomeArq) {
   const tudo = norm(linhas.join(' ')), hoje = new Date();
   const anos = {}; (tudo.match(/\b20\d{2}\b/g) || []).forEach(a => { if (+a <= hoje.getFullYear() + 1) anos[a] = (anos[a] || 0) + 1; });
   const anoBase = +(Object.keys(anos).sort((a, b) => anos[b] - anos[a])[0] || hoje.getFullYear());
   const cartao = /FATURA|CARTAO DE CREDITO|LIMITE DISPONIVEL|PAGAMENTO MINIMO|VENCIMENTO DA FATURA/.test(tudo);
+  let venc = null;
+  const mv = tudo.match(/(?:VENCIMENTO|VENCE EM|VENC\.?)[^0-9]{0,40}(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})/) || tudo.match(/(?:VENCIMENTO|VENCE EM)[\s\S]{0,80}?(\d{1,2})[\/.-](\d{1,2})[\/.-](20\d{2})/);
+  if (mv) venc = new Date(mv[3].length === 2 ? 2000 + +mv[3] : +mv[3], +mv[2] - 1, +mv[1]);
+  else { const fulls = (tudo.match(/\b\d{1,2}\/\d{1,2}\/20\d{2}\b/g) || []).map(x => { const [d, m, a] = x.split('/').map(Number); return new Date(a, m - 1, d); }).filter(d => d - hoje < 60 * 864e5); if (fulls.length) venc = new Date(Math.max(...fulls)); }
   const DIN = /(?:^|\s)(-\s?)?(?:R\$\s?)?(\d{1,3}(?:\.\d{3})*,\d{2})(\s?-|\s?[DC](?![A-Za-z]))?(?=\s|$)/g;
   const PULA = /^(SALDO|TOTAL|SUBTOTAL|LIMITE|PAGAMENTO MINIMO|VALOR MINIMO|ENCARGOS|JUROS DO ROTATIVO|DATA|HISTORICO|LANCAMENTOS|PAGINA|PAG |CPF|AGENCIA|CONTA)/;
   const rows = [];
@@ -221,13 +239,25 @@ function lerExtratoPDF(linhas) {
     desc = desc.replace(/\s+\d{1,2}\/\d{1,2}$/, ' ').trim() || 'Movimento';
     const parc = resto.match(/\b(\d{1,2})\s?\/\s?(\d{1,2})\b/);
     if (PULA.test(norm(desc))) continue;
-    let y = ano || anoBase;
-    let data = `${y}-${pad(mes)}-${pad(dia)}`;
-    if (!ano && pd(data) - hoje > 40 * 864e5) data = `${y - 1}-${pad(mes)}-${pad(dia)}`;
+    let data;
+    if (ano) data = `${ano}-${pad(mes)}-${pad(dia)}`;
+    else if (cartao && venc) { let y = venc.getFullYear(); if (new Date(y, mes - 1, dia) > venc) y--; data = `${y}-${pad(mes)}-${pad(dia)}`; }
+    else { const y = anoBase; data = `${y}-${pad(mes)}-${pad(dia)}`; if (pd(data) - hoje > 40 * 864e5) data = `${y - 1}-${pad(mes)}-${pad(dia)}`; }
+    if (cartao && parc) { const n = +parc[1], tot = +parc[2]; if (n > 1 && n <= tot) { const d0 = pd(data); let d1 = new Date(d0.getFullYear(), d0.getMonth() + n - 1, Math.min(d0.getDate(), 28)); if (venc && d1 > venc) d1 = venc; data = `${d1.getFullYear()}-${pad(d1.getMonth() + 1)}-${pad(d1.getDate())}`; } }
     const valor = valorBR(v0[2]);
     if (!(valor > 0)) continue;
     if (neg) algumNeg = true;
     rows.push({data, desc: desc.slice(0, 90), bruto: valor, neg, pos, parcela: parc ? parc[0].replace(/\s/g, '') : ''});
+  }
+  if (cartao && rows.length) {
+    const MN = ['JANEIRO', 'FEVEREIRO', 'MARCO', 'ABRIL', 'MAIO', 'JUNHO', 'JULHO', 'AGOSTO', 'SETEMBRO', 'OUTUBRO', 'NOVEMBRO', 'DEZEMBRO'];
+    const nn = norm(nomeArq || ''), mt = tudo.match(new RegExp('FATURA (?:DE |DO MES DE |REFERENTE A |REF\\.? )?(' + MN.join('|') + ')'));
+    let mi = MN.findIndex(m => nn.includes(m)); if (mi < 0 && mt) mi = MN.indexOf(mt[1]);
+    let ref = venc;
+    if (mi >= 0 && (!ref || ref.getMonth() !== mi)) { let ya = (ref || hoje).getFullYear(); if (!ref && mi > hoje.getMonth() + 1) ya--; ref = new Date(ya, mi, 10); }
+    if (!ref) ref = pd(rows.map(r => r.data).sort().pop());
+    const fy = ref.getFullYear(), fm = ref.getMonth(), ult = new Date(fy, fm + 1, 0).getDate();
+    for (const r of rows) { r.compra = r.data; const dd = Math.min(+r.data.slice(8, 10), ult); r.data = `${fy}-${pad(fm + 1)}-${pad(dd)}`; }
   }
   const CRED = /RECEBID|CREDITO|SALARIO|DEPOSITO|ESTORNO|RENDIMENTO|DEVOLU|REEMBOLSO|TED RECEB|DOC RECEB|PIX REC|RESGATE/;
   for (const r of rows) {
@@ -236,6 +266,7 @@ function lerExtratoPDF(linhas) {
     else if (r.pos || algumNeg) r.valor = r.bruto;
     else r.valor = CRED.test(norm(r.desc)) ? r.bruto : -r.bruto;
     r.marcado = true;
+    if (/PAGAMENTO (DE |DA )?FATURA|PAGTO FATURA|PAG FATURA|PAGAMENTO RECEBIDO|PAGAMENTO EFETUADO|PAGAMENTO - OBRIGADO|PAGAMENTO OBRIGADO/.test(norm(r.desc))) { r.cat = 'transferencias'; if (cartao) r.marcado = false; }
   }
   return {rows, cartao, pdf: true};
 }
@@ -1358,8 +1389,9 @@ TELAS.importar = () => {
     const p = importPendente, ds = p.rows.map(r => r.data).sort();
     return `<section class="card"><h3>${esc(p.nome)}</h3><p class="small mute" style="margin-top:4px">${p.rows.length} movimentos de ${pd(ds[0]).toLocaleDateString('pt-BR')} a ${pd(ds[ds.length - 1]).toLocaleDateString('pt-BR')}</p>
       <label class="row small" style="gap:8px;margin:12px 0"><input type="checkbox" id="cart" ${p.cartao ? 'checked' : ''} style="width:22px;height:22px"> É fatura de cartão (as compras aparecem com valor positivo)</label>
-      <label class="f" for="cta">Conta ou cartão</label><select class="i" id="cta">${S.contas.map(c => `<option value="${c.id}" ${(p.cartao ? c.tipo === 'cartao' : c.tipo === 'conta') ? 'selected' : ''}>${esc(c.nome)}</option>`).join('')}<option value="">Sem conta</option></select>
-      ${p.pdf ? `<p class="note" style="margin-top:10px">Lido de um PDF. Confira a lista: desmarque o que não é movimento e toque no valor para trocar entrada por saída.</p><div class="day">Movimentos encontrados</div>` : '<div class="day">Primeiros movimentos</div>'}<ul class="list" id="prev"></ul>
+      <label class="f" for="cta">Conta ou cartão</label>${(() => { const tem = S.contas.some(c => c.tipo === (p.cartao ? 'cartao' : 'conta')); return `<select class="i" id="cta">${S.contas.map(c => `<option value="${c.id}" ${(p.cartao ? c.tipo === 'cartao' : c.tipo === 'conta') ? 'selected' : ''}>${esc(c.nome)}</option>`).join('')}<option value="__novo" ${tem ? '' : 'selected'}>+ Criar ${p.cartao ? 'cartão' : 'conta'} novo</option><option value="">Sem conta</option></select>
+      <div id="novoBox" style="${tem ? 'display:none' : ''}"><label class="f" for="novoNome">Nome ${p.cartao ? 'do cartão' : 'da conta'}</label><input class="i" id="novoNome" value="${esc(p.sugestao || (p.cartao ? 'Cartão' : 'Conta'))}"></div>`; })()}
+      ${p.pdf ? `<p class="note" style="margin-top:10px">Lido de um PDF. Confira a lista: desmarque o que não é movimento e toque no valor para trocar entrada por saída.${p.cartao ? ' Numa fatura, tudo entra no mês do vencimento, e a data da compra aparece embaixo de cada item.' : ''}</p><div class="day">Movimentos encontrados</div>` : '<div class="day">Primeiros movimentos</div>'}<ul class="list" id="prev"></ul>
       <div class="actions"><button class="btn" id="imp">Importar ${p.pdf ? p.rows.filter(r => r.marcado).length : p.rows.length} movimentos</button><button class="btn sec" id="canc">Cancelar</button></div></section>`;
   }
   return `<section class="card"><h3>Como baixar o arquivo</h3><ol class="steps" style="margin-top:10px">
@@ -1377,23 +1409,27 @@ LIGAR.importar = el => {
     const desenha = () => {
       const inv = cart.checked;
       const lista = P.pdf ? P.rows : P.rows.slice(0, 5);
-      prev.innerHTML = lista.map((r, i) => { const v = inv ? -r.valor : r.valor; return `<li style="cursor:default;${P.pdf && !r.marcado ? 'opacity:.45' : ''}">${P.pdf ? `<input type="checkbox" data-mk="${i}" ${r.marcado ? 'checked' : ''} style="width:22px;height:22px;margin-right:10px;flex:none">` : ''}<div class="d"><b>${esc(r.desc)}</b><span>${pd(r.data).toLocaleDateString('pt-BR')} · ${catOf(categorizar(r.desc, v)).n}${r.parcela ? ' · parcela ' + esc(r.parcela) : ''}</span></div><div class="a ${v > 0 ? 'in' : ''}" ${P.pdf ? `data-sg="${i}" style="cursor:pointer"` : ''}>${brl(v)}</div></li>`; }).join('');
+      prev.innerHTML = lista.map((r, i) => { const v = inv ? -r.valor : r.valor; return `<li style="cursor:default;${P.pdf && !r.marcado ? 'opacity:.45' : ''}">${P.pdf ? `<input type="checkbox" data-mk="${i}" ${r.marcado ? 'checked' : ''} style="width:22px;height:22px;margin-right:10px;flex:none">` : ''}<div class="d"><b>${esc(r.desc)}</b><span>${pd(r.data).toLocaleDateString('pt-BR')} · ${catOf(r.cat || categorizar(r.desc, v)).n}${r.parcela ? ' · parcela ' + esc(r.parcela) : ''}${r.compra && r.compra !== r.data ? ' · compra em ' + pd(r.compra).toLocaleDateString('pt-BR') : ''}</span></div><div class="a ${v > 0 ? 'in' : ''}" ${P.pdf ? `data-sg="${i}" style="cursor:pointer"` : ''}>${brl(v)}</div></li>`; }).join('');
       if (P.pdf) {
         prev.querySelectorAll('[data-mk]').forEach(c => c.onchange = () => { P.rows[+c.dataset.mk].marcado = c.checked; desenha(); el.querySelector('#imp').textContent = `Importar ${P.rows.filter(r => r.marcado).length} movimentos`; });
         prev.querySelectorAll('[data-sg]').forEach(a => a.onclick = () => { const r = P.rows[+a.dataset.sg]; r.valor = -r.valor; desenha(); });
       }
     };
     cart.onchange = desenha; desenha();
+    const cta = el.querySelector('#cta'), nb = el.querySelector('#novoBox');
+    cta.onchange = () => { nb.style.display = cta.value === '__novo' ? '' : 'none'; };
     el.querySelector('#canc').onclick = () => { importPendente = null; render(); };
     el.querySelector('#imp').onclick = () => {
-      const inv = cart.checked, conta = el.querySelector('#cta').value, vistos = new Set(S.tx.map(t => t.h).filter(Boolean)), cont = {};
+      let conta = el.querySelector('#cta').value;
+      if (conta === '__novo') { const c = {id: uid(), nome: el.querySelector('#novoNome').value.trim() || (cart.checked ? 'Cartão' : 'Conta'), tipo: cart.checked ? 'cartao' : 'conta'}; S.contas.push(c); conta = c.id; }
+      const inv = cart.checked, vistos = new Set(S.tx.map(t => t.h).filter(Boolean)), cont = {};
       let n = 0, rep = 0;
       for (const r of importPendente.rows) {
         if (importPendente.pdf && !r.marcado) continue;
         const v = inv ? -r.valor : r.valor, base = `${r.data}|${v.toFixed(2)}|${norm(r.desc)}`;
         cont[base] = (cont[base] || 0) + 1; const h = base + '|' + cont[base];
         if (vistos.has(h)) { rep++; continue; }
-        S.tx.push({id: uid(), data: r.data, desc: r.desc, valor: v, cat: categorizar(r.desc, v), k: chave(r.desc), conta, origem: 'arquivo', h}); n++;
+        S.tx.push({id: uid(), data: r.data, desc: r.desc, valor: v, cat: r.cat || categorizar(r.desc, v), k: chave(r.desc), conta, origem: 'arquivo', h}); n++;
       }
       const ult = importPendente.rows.map(r => r.data).sort().pop();
       importPendente = null; salvar(); V.mes = ym(ult);
@@ -1404,7 +1440,7 @@ LIGAR.importar = el => {
   const abrir = (nome, texto) => {
     const r = ler(nome, texto);
     if (!r.rows.length) { toast('Não encontrei movimentos neste arquivo. Confira se é OFX ou CSV.'); return; }
-    importPendente = {nome, rows: r.rows, cartao: r.cartao}; render();
+    importPendente = {nome, rows: r.rows, cartao: r.cartao, sugestao: sugerirNomeConta(nome + ' ' + String(texto).slice(0, 3000), r.cartao)}; render();
   };
   const abrirPDF = async f => {
     toast('Lendo o PDF...');
@@ -1412,9 +1448,9 @@ LIGAR.importar = el => {
     try { linhas = await pdfLinhas(f, 30); } catch (e) { toast('Não consegui abrir este PDF.'); return; }
     if (!linhas) return;
     if (!linhas.length) { toast('Este PDF parece ser uma imagem, sem texto. Tente baixar o extrato em OFX, CSV ou outro PDF.'); return; }
-    const r = lerExtratoPDF(linhas);
+    const r = lerExtratoPDF(linhas, f.name);
     if (!r.rows.length) { toast('Não encontrei movimentos neste PDF. Se puder, baixe o extrato em OFX ou CSV.'); return; }
-    importPendente = {nome: f.name, rows: r.rows, cartao: r.cartao, pdf: true}; render();
+    importPendente = {nome: f.name, rows: r.rows, cartao: r.cartao, pdf: true, sugestao: sugerirNomeConta(f.name + ' ' + linhas.slice(0, 40).join(' '), r.cartao)}; render();
   };
   el.querySelector('#arq').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; if (/\.pdf$/i.test(f.name) || f.type === 'application/pdf') { abrirPDF(f); return; } const rd = new FileReader(); rd.onload = () => abrir(f.name, rd.result); rd.readAsText(f, /\.ofx$/i.test(f.name) ? 'windows-1252' : 'utf-8'); };
   el.querySelector('#ex1').onclick = () => abrir('extrato-exemplo.csv', exemploExtrato());
