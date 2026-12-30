@@ -1462,7 +1462,7 @@ TELAS.importar = () => {
     <li>Abra o app ou o site do seu banco ou do cartão.</li><li>Procure por <b>extrato</b> ou <b>fatura</b> e a opção de <b>exportar</b> ou <b>baixar</b>.</li>
     <li>Se puder escolher, prefira <b>OFX</b> ou <b>CSV</b>. O <b>PDF</b> também funciona, e você confere as linhas antes de salvar.</li><li>Volte aqui e escolha o arquivo.</li></ol>
     <label class="btn full" style="margin-top:6px">Escolher arquivo<input type="file" id="arq" accept=".ofx,.csv,.txt,.pdf,text/csv,application/pdf" hidden></label>
-    <p class="note" style="margin-top:10px">O arquivo é lido aqui mesmo, no seu aparelho. Nada é enviado para a internet.</p></section>
+    <p class="note" style="margin-top:10px">O arquivo é lido aqui mesmo, no seu aparelho. Nada é enviado para a internet.</p><p class="small mute" style="margin:6px 0 0">Versão ${esc(VERSAO)}</p></section>
   ${S.ultImport && S.tx.some(t => t.imp === S.ultImport.id) ? `<section class="card"><h3>Importou algo errado?</h3><p class="small mute" style="margin-top:4px">Última importação: ${esc(S.ultImport.nome)}, ${S.tx.filter(t => t.imp === S.ultImport.id).length} movimentos.</p><button class="btn sec full" id="desf" style="margin-top:8px">Desfazer a última importação</button></section>` : ''}
   <section class="card"><h3>Quer testar antes?</h3><p class="small mute" style="margin-top:4px">Use um arquivo de exemplo para ver como funciona.</p>
     <div class="actions" style="margin-top:8px"><button class="btn sec" id="ex1">Extrato de exemplo</button><button class="btn sec" id="ex2">Fatura de exemplo</button></div></section>`;
@@ -1737,7 +1737,21 @@ function carregarExemplo() {
 }
 
 /* ---------- Início ---------- */
-if ('serviceWorker' in navigator && window.top === window) { try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {} }
+if ('serviceWorker' in navigator && window.top === window) { try { navigator.serviceWorker.register('sw.js', {updateViaCache: 'none'}).then(r => r.update()).catch(() => {}); } catch (e) {} }
+// Confere se há versão nova no site e atualiza sozinho (limpa o cache do app e recarrega uma vez)
+(async () => {
+  try {
+    if (!/^https?:/.test(location.protocol)) return;
+    const v = (await (await fetch('versao.txt?' + Date.now(), {cache: 'no-store'})).text()).trim();
+    if (!v || v === VERSAO || v.length > 40) return;
+    const chave = 'mon.atualizou.' + v;
+    if (sessionStorage.getItem(chave)) return;
+    sessionStorage.setItem(chave, '1');
+    if (window.caches) { const ks = await caches.keys(); await Promise.all(ks.map(k => caches.delete(k))); }
+    if (navigator.serviceWorker) { const rs = await navigator.serviceWorker.getRegistrations(); await Promise.all(rs.map(r => r.update().catch(() => {}))); }
+    location.replace(location.pathname + '?atualizado=' + encodeURIComponent(v));
+  } catch (e) {}
+})();
 render();
 conferirLicenca();
 }
