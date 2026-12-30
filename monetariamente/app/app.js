@@ -97,6 +97,8 @@ function categorizar(desc, valor) {
   const n = norm(desc);
   for (const r of S.regras) if (n.includes(r.m)) return r.c;
   if (/PAGAMENTO (DE |DA )?FATURA|PAGTO FATURA|PAG FATURA|PAGAMENTO CARTAO|PAGTO CARTAO|PAG CARTAO|DEB(ITO)? AUT(OMATICO)?\.? (DE )?FATURA|FATURA CARTAO|CONTAMAX|APLICACAO AUTOMATICA|RESGATE AUTOMATICO/.test(n)) return 'transferencias';
+  const rec = REGRAS_PADRAO.find(([c]) => c === 'receitas');
+  if (valor > 0 && rec && rec[1].some(w => n.includes(w))) return 'receitas';
   for (const [cat, ws] of REGRAS_PADRAO) {
     if (valor < 0 && cat === 'receitas') continue;
     if (ws.some(w => n.includes(w))) return cat;
@@ -217,7 +219,8 @@ const MESES_PDF = {JAN: 1, FEV: 2, MAR: 3, ABR: 4, MAI: 5, JUN: 6, JUL: 7, AGO: 
 function lerExtratoPDF(linhas, nomeArq) {
   const tudo = norm(linhas.join(' ')), hoje = new Date();
   const datasCheias = (tudo.match(/\b\d{1,2}\/\d{1,2}\/20\d{2}\b/g) || []).map(x => { const [d, m, a] = x.split('/').map(Number); return new Date(a, m - 1, d); }).filter(d => d - hoje < 45 * 864e5 && hoje - d < 3 * 365 * 864e5);
-  const anoBase = datasCheias.length ? new Date(Math.max(...datasCheias)).getFullYear() : hoje.getFullYear();
+  const mesAno = tudo.match(/\b(JANEIRO|FEVEREIRO|MARCO|ABRIL|MAIO|JUNHO|JULHO|AGOSTO|SETEMBRO|OUTUBRO|NOVEMBRO|DEZEMBRO)\s?(?:\/|DE)\s?(20\d{2})\b/);
+  const anoBase = mesAno ? +mesAno[2] : datasCheias.length ? new Date(Math.max(...datasCheias)).getFullYear() : hoje.getFullYear();
   const meta = linhas.meta || [];
   let col = null;
   const conta = (re) => (tudo.match(re) || []).length;
@@ -228,28 +231,60 @@ function lerExtratoPDF(linhas, nomeArq) {
   const mv = tudo.match(/(?:VENCIMENTO|VENCE EM|VENC\.?)[^0-9]{0,40}(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})/) || tudo.match(/(?:VENCIMENTO|VENCE EM)[\s\S]{0,80}?(\d{1,2})[\/.-](\d{1,2})[\/.-](20\d{2})/);
   if (mv) venc = new Date(mv[3].length === 2 ? 2000 + +mv[3] : +mv[3], +mv[2] - 1, +mv[1]);
   else { const fulls = (tudo.match(/\b\d{1,2}\/\d{1,2}\/20\d{2}\b/g) || []).map(x => { const [d, m, a] = x.split('/').map(Number); return new Date(a, m - 1, d); }).filter(d => d - hoje < 60 * 864e5); if (fulls.length) venc = new Date(Math.max(...fulls)); }
-  const DIN = /(?:^|\s)(-\s?)?(?:R\$\s?)?(\d{1,3}(?:\.\d{3})*,\d{2})(\s?-|\s?[DC](?![A-Za-z]))?(?=\s|$)/g;
+  const DIN = /(?:^|\s)(-)?(?:R\$\s?)?(\d{1,3}(?:\.\d{3})*,\d{2})(\s?-|\s?[DC](?![A-Za-z]))?(?=\s|$)/g;
   const PULA = /^(SALDO|TOTAL|SUBTOTAL|LIMITE|PAGAMENTO MINIMO|VALOR MINIMO|JUROS DO ROTATIVO|DATA$|DATA |HISTORICO|LANCAMENTOS|PAGINA|CPF|AGENCIA$|CONTA$|CONTA CORRENTE$|RESUMO)/;
   const rows = [];
   let algumNeg = false;
+  // Extratos com cabeçalho de movimentação (ex.: Santander): só lê dentro da seção da conta e herda a data da linha anterior
+  const ehCab = nl => /\bDATA\b/.test(nl) && /DESCRI|HISTORICO|LANCAMENTO/.test(nl) && /MOVIMENT|VALOR|CREDITO|DEBITO|SALDO/.test(nl);
+  const temSecao = !cartao && linhas.some(l => ehCab(norm(l)));
+  const FIM = /^(SALDOS POR PERIODO|INVESTIMENTOS|POUPANCA|RENDA FIXA|CREDITOS CONTRATADOS|PREVIDENCIA|CAPITALIZACAO|SEGUROS|CARTOES DE CREDITO|FUNDOS DE INVESTIMENTO)\b/;
+  const CONT_PULA = /^(PERIODO:|PARA:|DE:|FINAL \d|\d{1,2}\/\d{1,2} \d{1,2}:\d{2}|EXTRATO_|BALP_|PAGINA)/;
+  let dentro = !temSecao, acabou = false, dataAtual = null, ultimo = null, ultimoLi = -9, cabDesde = false;
   for (let li = 0; li < linhas.length; li++) {
     const l = linhas[li], nl = norm(l), its = meta[li] || [];
     if (/CREDITO/.test(nl) && /DEBITO/.test(nl) && !/^\d/.test(l)) {
       const ach = re => { const it = its.find(i => re.test(norm(i.s))); return it ? it.x : null; };
       const c = {cred: ach(/CREDITO|ENTRADA/), deb: ach(/DEBITO|SAIDA/), saldo: ach(/SALDO/)};
       if (c.cred != null && c.deb != null) col = c;
+      if (temSecao && !acabou && ehCab(nl)) dentro = true;
       continue;
+    }
+    if (temSecao) {
+      if (ehCab(nl)) {
+        if (!acabou) dentro = true;
+        cabDesde = true;
+        const ach = re => { const it = its.find(i => re.test(norm(i.s))); return it ? it.x : null; };
+        const mv = ach(/MOVIMENT|VALOR/), sd = ach(/SALDO/);
+        if (mv != null && sd != null) col = Object.assign({}, col, {mov: mv, saldo: sd});
+        continue;
+      }
+      if (FIM.test(nl) && dentro) { dentro = false; acabou = true; }
+      if (!dentro) continue;
     }
     let m = l.match(/^(\d{1,2})[\/.-](\d{1,2})(?:[\/.-](\d{2,4}))?\s+(.*)$/), dia, mes, ano, resto;
     if (m) { dia = +m[1]; mes = +m[2]; ano = m[3] ? (m[3].length === 2 ? 2000 + +m[3] : +m[3]) : null; resto = m[4]; }
     else if ((m = l.match(/^(\d{1,2})\s+(JAN|FEV|MAR|ABR|MAI|JUN|JUL|AGO|SET|OUT|NOV|DEZ)[A-Z]*\.?(?:\s+(\d{4}))?\s+(.*)$/i))) { dia = +m[1]; mes = MESES_PDF[m[2].toUpperCase()]; ano = m[3] ? +m[3] : null; resto = m[4]; }
+    else if (temSecao && dataAtual) { [dia, mes, ano] = dataAtual; resto = l; }
     else continue;
     if (!(dia >= 1 && dia <= 31 && mes >= 1 && mes <= 12)) continue;
     const vals = [...resto.matchAll(DIN)];
-    if (!vals.length) continue;
-    const v0 = vals[0];
+    if (!vals.length) {
+      // linha de continuação: completa a descrição do movimento anterior
+      if (temSecao && ultimo && li === ultimoLi + 1 && !CONT_PULA.test(nl) && !/^\d/.test(l) && ultimo.desc.length < 60) { ultimo.desc = (ultimo.desc + ' ' + l).slice(0, 90); ultimoLi = li; }
+      continue;
+    }
+    if (temSecao && m) dataAtual = [dia, mes, ano];
+    let v0 = vals[0];
+    if (col && col.mov != null && col.saldo != null) {
+      // escolhe o valor que está na coluna de movimento, não na de saldo
+      const xDe = v => { const it = its.find(i => i.s.includes(v[2])); return it ? it.x : null; };
+      const naMov = vals.find(v => { const x = xDe(v); return x == null || Math.abs(x - col.mov) <= Math.abs(x - col.saldo); });
+      if (!naMov) continue; // só saldo nesta linha
+      v0 = naMov;
+    }
     let neg = !!(v0[1] || (v0[3] && /-|D/i.test(v0[3]))), pos = !!(v0[3] && /C/i.test(v0[3]));
-    if (col && !neg && !pos) {
+    if (col && col.cred != null && col.deb != null && !neg && !pos) {
       const it = its.find(i => i.s.includes(v0[2]));
       if (it) { const dc = Math.abs(it.x - col.cred), dd = Math.abs(it.x - col.deb), ds = col.saldo != null ? Math.abs(it.x - col.saldo) : 1e9;
         if (ds < dc && ds < dd) continue; // só saldo nesta linha
@@ -257,7 +292,7 @@ function lerExtratoPDF(linhas, nomeArq) {
     }
     let desc = resto.slice(0, v0.index).replace(/\s+/g, ' ').trim();
     if (!desc && vals.length) desc = resto.replace(DIN, ' ').trim();
-    desc = desc.replace(/\s+\d{1,2}\/\d{1,2}$/, ' ').replace(/(\s+\d{4,})+$/, '').trim() || 'Movimento';
+    desc = desc.replace(/\s+\d{1,2}\/\d{1,2}$/, ' ').replace(/(\s+\d{4,})+$/, '').replace(/\s+-$/, '').trim() || 'Movimento';
     const parc = resto.match(/\b(\d{1,2})\s?\/\s?(\d{1,2})\b/);
     if (PULA.test(norm(desc))) continue;
     let data;
@@ -268,7 +303,9 @@ function lerExtratoPDF(linhas, nomeArq) {
     const valor = valorBR(v0[2]);
     if (!(valor > 0)) continue;
     if (neg) algumNeg = true;
-    rows.push({data, desc: desc.slice(0, 90), bruto: valor, neg, pos, parcela: parc ? parc[0].replace(/\s/g, '') : ''});
+    const novo = {data, desc: desc.slice(0, 90), bruto: valor, neg, pos, parcela: !temSecao && parc ? parc[0].replace(/\s/g, '') : ''};
+    cabDesde = false; ultimo = novo; ultimoLi = li;
+    rows.push(ultimo);
   }
   if (cartao && rows.length) {
     const MN = ['JANEIRO', 'FEVEREIRO', 'MARCO', 'ABRIL', 'MAIO', 'JUNHO', 'JULHO', 'AGOSTO', 'SETEMBRO', 'OUTUBRO', 'NOVEMBRO', 'DEZEMBRO'];
@@ -280,6 +317,8 @@ function lerExtratoPDF(linhas, nomeArq) {
     const fy = ref.getFullYear(), fm = ref.getMonth(), ult = new Date(fy, fm + 1, 0).getDate();
     for (const r of rows) { r.compra = r.data; const dd = Math.min(+r.data.slice(8, 10), ult); r.data = `${fy}-${pad(fm + 1)}-${pad(dd)}`; }
   }
+  const iNome = linhas.findIndex(l => /^(NOME|TITULAR|CLIENTE)$/.test(norm(l)));
+  const titular = iNome >= 0 && linhas[iNome + 1] && norm(linhas[iNome + 1]).split(' ').length >= 2 ? norm(linhas[iNome + 1]) : '';
   const CRED = /RECEBID|CREDITO|SALARIO|DEPOSITO|ESTORNO|RENDIMENTO|DEVOLU|REEMBOLSO|TED RECEB|DOC RECEB|PIX REC|RESGATE/;
   for (const r of rows) {
     if (cartao) r.valor = r.neg ? -r.bruto : r.bruto; // compra positiva na fatura; o app inverte
@@ -289,7 +328,8 @@ function lerExtratoPDF(linhas, nomeArq) {
     r.marcado = true;
     const nd = norm(r.desc);
     if (/PAGAMENTO (DE |DA )?FATURA|PAGTO FATURA|PAG FATURA|PAGAMENTO RECEBIDO|PAGAMENTO EFETUADO|PAGAMENTO - OBRIGADO|PAGAMENTO OBRIGADO|PAGAMENTO CARTAO|PAGTO CARTAO|PAG CARTAO|DEB(ITO)? AUT(OMATICO)?\.? (DE )?FATURA|FATURA CARTAO/.test(nd)) { r.cat = 'transferencias'; if (cartao) r.marcado = false; }
-    else if (!cartao && /APLICACAO|APLIC\.? |RESGATE|CONTAMAX|INVEST(IMENTO)? AUTOMATICO|APLIC AUT|RENDE FACIL|POUPANCA|TRANSF(ERENCIA)? ENTRE CONTAS|MESMA TITULARIDADE/.test(nd)) r.cat = 'transferencias';
+    else if (!cartao && titular && nd.includes(titular) && !/SALARIO|VENCIMENTO|PROVENTO|REMUNERACAO|HONORARIO/.test(nd)) r.cat = 'transferencias';
+    else if (!cartao && /APLICACAO|APLIC\.? |RESGATE|CONTAMAX|INVEST(IMENTO)? AUTOMATICO|APLIC AUT|RENDE FACIL|POUPANCA|TRANSF(ERENCIA)? ENTRE CONTAS|MESMA TITULARIDADE|TRANSFERENCIA PROGRAMADA|VENCIMENTO DE (LCA|LCI|CDB|RDB)|\bLCA\b|\bLCI\b|CDB|RDB|REMUNERACAO APLICACAO/.test(nd)) r.cat = 'transferencias';
   }
   return {rows, cartao, pdf: true};
 }
@@ -1581,7 +1621,8 @@ TELAS.ajustes = () => `${L.ok ? `<section class="card"><h3>Sua licença</h3><p c
   ${LICENCA.url && !S.demo ? '' : `<section class="card"><h3>Modo de revisão</h3><label class="row small" style="gap:8px;margin-top:10px"><input type="checkbox" id="lib" ${S.liberarTudo ? 'checked' : ''} style="width:22px;height:22px"> Liberar todos os dias do desafio</label>
   <div class="actions"><button class="btn sec" id="ex">Carregar dados de exemplo</button></div></section>`}
   <section class="card"><h3>Apagar tudo</h3><p class="small mute" style="margin-top:4px">Apaga todos os dados deste aparelho. Faça a cópia de segurança antes.</p>
-  <div class="actions"><button class="btn danger" id="del">Apagar todos os dados</button></div></section>`;
+  <div class="actions"><button class="btn danger" id="del">Apagar todos os dados</button></div></section>
+  <p class="small mute" style="text-align:center;margin:14px 0 4px">Versão ${esc(typeof VERSAO !== 'undefined' ? VERSAO : '')}</p>`;
 LIGAR.ajustes = el => {
   el.querySelector('#sv').onclick = () => { S.nome = el.querySelector('#nm').value.trim(); salvar(); toast('Salvo'); };
   const dsv = el.querySelector('#dsv');

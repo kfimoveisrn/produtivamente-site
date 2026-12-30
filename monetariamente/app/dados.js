@@ -9,6 +9,7 @@ const NOME = {
 
 /* Endereço do serviço de licenças (Apps Script publicado como app da web).
    Fora do site oficial fica vazio = modo prévia: a ativação aceita qualquer CPF válido. */
+const VERSAO = '30/12/2026 b';
 const LICENCA = {url: /(^|\.)eusouprodutivamente\.com\.br$/.test(location.hostname) ? 'https://script.google.com/macros/s/AKfycbyozH87JQZfScchUktkWWgFQ04jR_sn5i_Ud--c56XhnWUwXDxJmMYOQ1osOWyW5at-/exec' : '', suporte: 'https://wa.me/5584994174808', aparelhos: 2};
 
 const CATS = [
@@ -45,8 +46,8 @@ const REGRAS_PADRAO = [
   ['educacao', ['ESCOLA','COLEGIO','CURSO','FACULDADE','UNIVERSIDADE','LIVRARIA','UDEMY','HOTMART','ALURA','MENSALIDADE']],
   ['lazer', ['CINEMA','CINEPOLIS','INGRESSO','SYMPLA','SHOW','VIAGEM','HOTEL','POUSADA','AIRBNB','BOOKING','LATAM','GOL LINHAS','AZUL LINHAS','DECOLAR','PARQUE']],
   ['compras', ['SHOPEE','MERCADOLIVRE','MERCADO LIVRE','MAGALU','MAGAZINE','AMAZON','SHEIN','RENNER','RIACHUELO','C&A','ALIEXPRESS','AMERICANAS','CASAS BAHIA','ZARA','CENTAURO','NETSHOES','LOJA']],
-  ['transferencias', ['PIX ENVIADO','TRANSF','TED ','DOC ','TRANSFERENCIA ENVIADA','PAGAMENTO DE FATURA','PAGTO FATURA','PAG FATURA']],
-  ['receitas', ['SALARIO','PROVENTOS','PIX RECEBIDO','TRANSFERENCIA RECEBIDA','RENDIMENTO','DEPOSITO','RESGATE']]
+  ['receitas', ['SALARIO','PROVENTOS','PIX RECEBIDO','TRANSFERENCIA RECEBIDA','TED RECEBIDA','DOC RECEBIDO','RENDIMENTO','DEPOSITO','DEP DINHEIRO','DEP ']],
+  ['transferencias', ['TRANSFERENCIA ENTRE CONTAS','MESMA TITULARIDADE','TRANSFERENCIA PROGRAMADA','PAGAMENTO DE FATURA','PAGTO FATURA','PAG FATURA','PAGAMENTO CARTAO','APLICACAO','RESGATE']]
 ];
 
 /* As 21 missões da jornada. acao = tela que o botão abre. */
