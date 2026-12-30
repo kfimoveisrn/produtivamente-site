@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ficha de candidatura | ProdutivaMente Black</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Ficha de candidatura ao ProdutivaMente Black, clube restrito e exclusivo de Natal/RN.">
+<meta name="theme-color" content="#0a0a0a">
+<link rel="icon" type="image/png" href="../../assets/logo-produtivamente.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&family=Playfair+Display:ital,wght@1,500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0a0a0a;--panel:#141311;--panel2:#0d0c0b;--line:#3a3222;--ink:#f4f1ea;--mute:#b9b3a6;--gold:#d4af37;--gold2:#c9a84c;--err:#f08a7a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+img{display:block;max-width:100%}
+a{color:var(--gold)}
+h1,h2,h3{font-weight:800;line-height:1.12;margin:0 0 .5em;letter-spacing:-.01em}
+h1{font-size:clamp(30px,5vw,46px)}
+h2{font-size:clamp(22px,3.4vw,30px)}
+p{margin:0 0 1em}
+.g{color:var(--gold)}
+.it{font:italic 500 clamp(18px,2.2vw,22px)/1.35 'Playfair Display',Georgia,serif;color:var(--gold2)}
+.wrap{max-width:760px;margin:0 auto;padding:0 20px}
+header{border-bottom:1px solid #1f1c16;background:rgba(10,10,10,.94);position:sticky;top:0;z-index:5;backdrop-filter:blur(8px)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:64px}
+header img{height:40px;width:auto}
+header .back{color:var(--mute);font-size:14px;text-decoration:none}
+.hero{padding:44px 0 8px;text-align:center}
+.hero .lg{height:84px;width:auto;margin:0 auto 18px}
+.pill{display:inline-block;border:1px solid var(--gold);color:var(--gold);border-radius:99px;padding:4px 14px;font-size:13px;letter-spacing:.12em;text-transform:uppercase;margin-bottom:16px}
+.hero p.lead{color:var(--mute);font-size:17px;max-width:36em;margin:0 auto 6px}
+.prog{margin:28px 0 8px}
+.prog .bar{height:6px;background:#1f1c16;border-radius:99px;overflow:hidden}
+.prog .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#c49a2c,#e2c05a);transition:width .3s}
+.prog .lbl{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:8px}
+.step{display:none;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:28px 24px;margin:16px 0 28px}
+.step.on{display:block}
+.step .num{font-size:13px;font-weight:700;letter-spacing:.14em;color:var(--gold);text-transform:uppercase;margin-bottom:6px}
+.q{margin:22px 0 0}
+.q>label.t,.q>.t{display:block;font-weight:700;margin-bottom:4px}
+.q .h{display:block;color:var(--mute);font-size:14px;margin:-2px 0 8px}
+.req{color:var(--gold)}
+input[type=text],input[type=email],input[type=tel],input[type=date],textarea,select{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:8px;color:var(--ink);font:inherit;padding:12px 14px;min-height:48px}
+textarea{min-height:110px;resize:vertical}
+input:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:1px;border-color:transparent}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+@media(max-width:620px){.two{grid-template-columns:1fr}}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opts.one{grid-template-columns:1fr}
+@media(max-width:620px){.opts{grid-template-columns:1fr}}
+.opt{display:flex;align-items:flex-start;gap:12px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:12px 14px;cursor:pointer;min-height:48px;line-height:1.4}
+.opt input{margin:2px 0 0;accent-color:#d4af37;width:18px;height:18px;flex:none}
+.opt:has(input:checked){border-color:var(--gold);background:#1c180f}
+.other{margin-top:10px;display:none}
+.other.on{display:block}
+.err{color:var(--err);font-size:14px;margin-top:6px;display:none}
+.q.bad .err{display:block}
+.q.bad input[type=text],.q.bad input[type=email],.q.bad input[type=tel],.q.bad input[type=date],.q.bad textarea{border-color:var(--err)}
+.decl{list-style:none;padding:0;margin:8px 0 0}
+.decl li{position:relative;padding-left:26px;margin:10px 0;color:var(--ink)}
+.decl li::before{content:"◆";position:absolute;left:0;top:0;color:var(--gold);font-size:13px}
+.nav{display:flex;gap:12px;justify-content:space-between;margin-top:28px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 26px;border-radius:6px;background:linear-gradient(180deg,#e2c05a,#c49a2c);color:#111;font-weight:700;text-decoration:none;border:0;cursor:pointer;font-size:16px}
+.btn.o{background:none;border:1px solid var(--line);color:var(--ink)}
+.btn[disabled]{opacity:.6;cursor:wait}
+.btn:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.note{background:#1c180f;border:1px solid var(--line);border-radius:8px;padding:14px 16px;color:var(--mute);font-size:15px;margin-top:14px}
+.note b{color:var(--ink)}
+.priv{color:var(--mute);font-size:13px;margin-top:18px}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.done{display:none;text-align:center;padding:36px 24px}
+.done.on{display:block}
+.done .ok{width:64px;height:64px;border-radius:50%;margin:0 auto 18px;display:grid;place-items:center;background:linear-gradient(180deg,#e2c05a,#c49a2c);color:#111;font-size:32px;font-weight:800}
+.done ol{text-align:left;max-width:30em;margin:18px auto 24px;color:var(--mute);padding-left:22px}
+.done ol li{margin:8px 0}
+.alert{display:none;background:#3a1712;border:1px solid #7a3328;color:#ffd9d2;border-radius:8px;padding:12px 14px;margin-top:16px;font-size:15px}
+.alert.on{display:block}
+footer{border-top:1px solid #1f1c16;padding:28px 0 40px;color:var(--mute);font-size:13px;text-align:center}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <a href="../../"><img src="../../assets/logo-produtivamente.png" alt="Eu Sou ProdutivaMente"></a>
+  <a class="back" href="../../#black">Voltar ao Black</a>
+</div></header>
+
+<main class="wrap">
+  <div class="hero">
+    <img class="lg" src="../../assets/logo-black.png" alt="ProdutivaMente Black">
+    <span class="pill">Clube restrito e exclusivo</span>
+    <h1>Ficha de <span class="g">candidatura</span></h1>
+    <p class="lead">Esta ficha faz parte da curadoria do ProdutivaMente Black. Cada candidatura é avaliada pessoalmente por Kleber Fernandes, para garantir alinhamento de perfil, propósito e comprometimento.</p>
+    <p class="lead">Se a admissão não for aprovada, o valor da adesão é devolvido integralmente.</p>
+  </div>
+
+  <form id="ficha" novalidate autocomplete="on">
+    <div class="hp" aria-hidden="true"><label>Não preencha<input type="text" name="hp" tabindex="-1" autocomplete="off"></label></div>
+
+    <div class="prog" aria-live="polite">
+      <div class="bar"><i id="pbar"></i></div>
+      <div class="lbl"><span id="plbl">Etapa 1 de 8</span><span>Leva cerca de 8 minutos</span></div>
+    </div>
+
+    <!-- 00 ADESÃO -->
+    <section class="step on" data-step="0">
+      <div class="num">Antes de começar</div>
+      <h2>Como foi a sua adesão?</h2>
+      <div class="q" data-req="radio" data-name="pagamento">
+        <span class="t">Como você fez o pagamento da adesão? <span class="req">*</span></span>
+        <span class="h">Assim o Kleber localiza o seu pagamento.</span>
+        <div class="opts one">
+          <label class="opt"><input type="radio" name="pagamento" value="Cartão pelo site">Cartão de crédito, pelo site</label>
+          <label class="opt"><input type="radio" name="pagamento" value="Pix pelo site">Pix, pelo site</label>
+          <label class="opt"><input type="radio" name="pagamento" value="Hotmart">Pela Hotmart</label>
+          <label class="opt"><input type="radio" name="pagamento" value="Pix direto ao Kleber">Pix direto para o Kleber</label>
+          <label class="opt"><input type="radio" name="pagamento" value="Ainda não paguei">Ainda não fiz o pagamento</label>
+        </div>
+        <div class="err">Escolha uma opção.</div>
+        <div class="note other" id="naopagou">Tudo bem, você pode enviar a ficha agora. A sua vaga de fundador fica garantida depois do pagamento da adesão, na <a href="../../#oferta">página do Black</a>.</div>
+      </div>
+      <div class="nav"><span></span><button type="button" class="btn" data-go="1">Começar</button></div>
+    </section>
+
+    <!-- 01 IDENTIFICAÇÃO -->
+    <section class="step" data-step="1">
+      <div class="num">01 · Identificação pessoal</div>
+      <h2>Quem é você</h2>
+      <div class="q" data-req="text"><label class="t" for="nome">Nome completo <span class="req">*</span></label><input id="nome" name="nome" type="text" autocomplete="name" maxlength="120"><div class="err">Informe o seu nome completo.</div></div>
+      <div class="two">
+        <div class="q" data-req="text"><label class="t" for="cidade">Cidade / Estado <span class="req">*</span></label><input id="cidade" name="cidade" type="text" placeholder="Natal/RN" maxlength="80"><div class="err">Informe a cidade e o estado.</div></div>
+        <div class="q" data-req="text"><label class="t" for="nascimento">Data de nascimento <span class="req">*</span></label><input id="nascimento" name="nascimento" type="date" autocomplete="bday" min="1930-01-01" max="2010-12-31"><div class="err">Informe a data de nascimento.</div></div>
+      </div>
+      <div class="q" data-req="email"><label class="t" for="email">E-mail <span class="req">*</span></label><input id="email" name="email" type="email" autocomplete="email" maxlength="160" inputmode="email"><div class="err">Informe um e-mail válido.</div></div>
+      <div class="two">
+        <div class="q" data-req="tel"><label class="t" for="whatsapp">WhatsApp com DDD <span class="req">*</span></label><input id="whatsapp" name="whatsapp" type="tel" autocomplete="tel-national" placeholder="(84) 99999-9999" maxlength="20" inputmode="tel"><div class="err">Informe o WhatsApp com DDD.</div></div>
+        <div class="q"><label class="t" for="rede">Instagram ou LinkedIn</label><input id="rede" name="rede" type="text" placeholder="@seuperfil" maxlength="120"></div>
+      </div>
+      <div class="nav"><button type="button" class="btn o" data-go="0">Voltar</button><button type="button" class="btn" data-go="2">Continuar</button></div>
+    </section>
+
+    <!-- 02 PERFIL PROFISSIONAL -->
+    <section class="step" data-step="2">
+      <div class="num">02 · Perfil profissional</div>
+      <h2>O que você faz</h2>
+      <div class="q" data-req="radio" data-name="atuacao">
+        <span class="t">Qual melhor descreve a sua atuação principal? <span class="req">*</span></span>
+        <div class="opts">
+          <label class="opt"><input type="radio" name="atuacao" value="Empresário / Dono de negócio">Empresário / Dono de negócio</label>
+          <label class="opt"><input type="radio" name="atuacao" value="Profissional liberal">Profissional liberal (advogado, médico, dentista...)</label>
+          <label class="opt"><input type="radio" name="atuacao" value="Gestor / Executivo / Diretor">Gestor / Executivo / Diretor</label>
+          <label class="opt"><input type="radio" name="atuacao" value="Empreendedor digital / Mentor">Empreendedor digital / Mentor</label>
+          <label class="opt"><input type="radio" name="atuacao" value="Investidor / Gestor patrimonial">Investidor / Gestor patrimonial</label>
+          <label class="opt"><input type="radio" name="atuacao" value="Servidor público / Gestor público">Servidor público / Gestor público</label>
+          <label class="opt"><input type="radio" name="atuacao" value="Outro" data-other="atuacao_outro">Outro</label>
+        </div>
+        <input class="other" type="text" name="atuacao_outro" id="atuacao_outro" placeholder="Qual?" maxlength="100">
+        <div class="err">Escolha uma opção.</div>
+      </div>
+      <div class="two">
+        <div class="q" data-req="text"><label class="t" for="segmento">Segmento / setor de atuação <span class="req">*</span></label><input id="segmento" name="segmento" type="text" maxlength="100"><div class="err">Informe o seu segmento.</div></div>
+        <div class="q" data-req="text"><label class="t" for="cargo">Cargo ou função atual <span class="req">*</span></label><input id="cargo" name="cargo" type="text" autocomplete="organization-title" maxlength="100"><div class="err">Informe o seu cargo ou função.</div></div>
+      </div>
+      <div class="q" data-req="radio" data-name="anos">
+        <span class="t">Há quantos anos está nessa área? <span class="req">*</span></span>
+        <div class="opts">
+          <label class="opt"><input type="radio" name="anos" value="Menos de 2 anos">Menos de 2 anos</label>
+          <label class="opt"><input type="radio" name="anos" value="De 2 a 5 anos">De 2 a 5 anos</label>
+          <label class="opt"><input type="radio" name="anos" value="De 5 a 10 anos">De 5 a 10 anos</label>
+          <label class="opt"><input type="radio" name="anos" value="Mais de 10 anos">Mais de 10 anos</label>
+        </div>
+        <div class="err">Escolha uma opção.</div>
+      </div>
+      <div class="nav"><button type="button" class="btn o" data-go="1">Voltar</button><button type="button" class="btn" data-go="3">Continuar</button></div>
+    </section>
+
+    <!-- 03 PERFIL FINANCEIRO -->
+    <section class="step" data-step="3">
+      <div class="num">03 · Perfil financeiro</div>
+      <h2>Momento financeiro</h2>
+      <p class="note">Informação confidencial, vista só pelo Kleber e usada só para o alinhamento de perfil.</p>
+      <div class="q" data-req="radio" data-name="renda">
+        <span class="t">Faixa de renda mensal pessoal aproximada <span class="req">*</span></span>
+        <div class="opts">
+          <label class="opt"><input type="radio" name="renda" value="Até R$ 5.000">Até R$ 5.000</label>
+          <label class="opt"><input type="radio" name="renda" value="R$ 5.001 a R$ 10.000">R$ 5.001 a R$ 10.000</label>
+          <label class="opt"><input type="radio" name="renda" value="R$ 10.001 a R$ 20.000">R$ 10.001 a R$ 20.000</label>
+          <label class="opt"><input type="radio" name="renda" value="R$ 20.001 a R$ 50.000">R$ 20.001 a R$ 50.000</label>
+          <label class="opt"><input type="radio" name="renda" value="Acima de R$ 50.000">Acima de R$ 50.000</label>
+          <label class="opt"><input type="radio" name="renda" value="Prefiro não informar">Prefiro não informar</label>
+        </div>
+        <div class="err">Escolha uma opção.</div>
+      </div>
+      <div class="q" data-req="radio" data-name="ja_investiu">
+        <span class="t">Já investiu em cursos, mentorias ou treinamentos? <span class="req">*</span></span>
+        <div class="opts">
+          <label class="opt"><input type="radio" name="ja_investiu" value="Sim, regularmente">Sim, regularmente</label>
+          <label class="opt"><input type="radio" name="ja_investiu" value="Sim, esporadicamente">Sim, esporadicamente</label>
+          <label class="opt"><input type="radio" name="ja_investiu" value="Poucas vezes">Poucas vezes</label>
+          <label class="opt"><input type="radio" name="ja_investiu" value="Nunca investi nessa área">Nunca investi nessa área</label>
+        </div>
+        <div class="err">Escolha uma opção.</div>
+      </div>
+      <div class="q" data-req="radio" data-name="maior_investimento">
+        <span class="t">Maior investimento já feito em desenvolvimento pessoal ou profissional <span class="req">*</span></span>
+        <div class="opts">
+          <label class="opt"><input type="radio" name="maior_investimento" value="Até R$ 1.000">Até R$ 1.000</label>
+          <label class="opt"><input type="radio" name="maior_investimento" value="R$ 1.001 a R$ 5.000">R$ 1.001 a R$ 5.000</label>
+          <label class="opt"><input type="radio" name="maior_investimento" value="R$ 5.001 a R$ 15.000">R$ 5.001 a R$ 15.000</label>
+          <label class="opt"><input type="radio" name="maior_investimento" value="Acima de R$ 15.000">Acima de R$ 15.000</label>
+        </div>
+        <div class="err">Escolha uma opção.</div>
+      </div>
+      <div class="nav"><button type="button" class="btn o" data-go="2">Voltar</button><button type="button" class="btn" data-go="4">Continuar</button></div>
+    </section>
+
+    <!-- 04 DISPONIBILIDADE -->
+    <section class="step" data-step="4">
+      <div class="num">04 · Disponibilidade e comprometimento</div>
+      <h2>A sua agenda</h2>
+      <div class="q" data-req="radio" data-name="presencial">
+        <span class="t">Disponibilidade para encontros mensais presenciais em Natal/RN <span class="req">*</span></span>
+        <div class="opts">
+          <label class="opt"><input type="radio" name="presencial" value="Sim, sem restrições">Sim, sem restrições</label>
+          <label class="opt"><input type="radio" name="presencial" value="Sim, com algumas limitações pontuais">Sim, com algumas limitações pontuais</label>
+          <label class="opt"><input type="radio" name="presencial" value="Tenho dificuldade, mas quero me comprometer">Tenho dificuldade, mas quero me comprometer</label>
+          <label class="opt"><input type="radio" name="presencial" value="Não tenho disponibilidade presencial">Não tenho disponibilidade presencial</label>
+        </div>
+        <div class="err">Escolha uma opção.</div>
+      </div>
+      <div class="q" data-req="check" data-name="horarios">
+        <span class="t">Horários mais viáveis para os encontros <span class="req">*</span></span>
+        <span class="h">Pode marcar mais de uma opção.</span>
+        <div class="opts">
+          <label class="opt"><input type="checkbox" name="horarios" value="Manhã cedo (antes das 9h)">Manhã cedo (antes das 9h)</label>
+          <label class="opt"><input type="checkbox" name="horarios" value="Manhã (9h às 12h)">Manhã (9h às 12h)</label>
+          <label class="opt"><input type="checkbox" name="horarios" value="Almoço (12h às 14h)">Almoço (12h às 14h)</label>
+          <label class="opt"><input type="checkbox" name="horarios" value="Final de tarde (17h às 19h)">Final de tarde (17h às 19h)</label>
+          <label class="opt"><input type="checkbox" name="horarios" value="Noite (19h às 22h)">Noite (19h às 22h)</label>
+          <label class="opt"><input type="checkbox" name="horarios" value="Fins de semana">Fins de semana</label>
+        </div>
+        <div class="err">Marque pelo menos um horário.</div>
+      </div>
+      <div class="q" data-req="radio" data-name="atividade">
+        <span class="t">Pratica atividade física regularmente? <span class="req">*</span></span>
+        <div class="opts">
+          <label class="opt"><input type="radio" name="atividade" value="Sim, diariamente">Sim, diariamente</label>
+          <label class="opt"><input type="radio" name="atividade" value="Algumas vezes por semana">Algumas vezes por semana</label>
+          <label class="opt"><input type="radio" name="atividade" value="Esporadicamente">Esporadicamente</label>
+          <label class="opt"><input type="radio" name="atividade" value="Não pratico, mas quero começar">Não pratico, mas quero começar</label>
+        </div>
+        <div class="err">Escolha uma opção.</div>
+      </div>
+      <div class="nav"><button type="button" class="btn o" data-go="3">Voltar</button><button type="button" class="btn" data-go="5">Continuar</button></div>
+    </section>
+
+    <!-- 05 INTERESSES -->
+    <section class="step" data-step="5">
+      <div class="num">05 · Áreas de interesse</div>
+      <h2>O que te move</h2>
+      <div class="q" data-req="check" data-name="temas" data-max="5">
+        <span class="t">Temas que mais te interessam <span class="req">*</span></span>
+        <span class="h">Marque até 5 opções.</span>
+        <div class="opts">
+          <label class="opt"><input type="checkbox" name="temas" value="Empreendedorismo e escala">Empreendedorismo e escala</label>
+          <label class="opt"><input type="checkbox" name="temas" value="Posicionamento e branding">Posicionamento e branding</label>
+          <label class="opt"><input type="checkbox" name="temas" value="Oratória e comunicação">Oratória e comunicação</label>
+          <label class="opt"><input type="checkbox" name="temas" value="Marketing digital e vendas">Marketing digital e vendas</label>
+          <label class="opt"><input type="checkbox" name="temas" value="Inteligência artificial">Inteligência artificial</label>
+          <label class="opt"><input type="checkbox" name="temas" value="Investimentos e patrimônio">Investimentos e patrimônio</label>
+          <label class="opt"><input type="checkbox" name="temas" value="Produtividade e método">Produtividade e método</label>
+          <label class="opt"><input type="checkbox" name="temas" value="Saúde e longevidade">Saúde e longevidade</label>
+          <label class="opt"><input type="checkbox" name="temas" value="Liderança e comportamento">Liderança e comportamento</label>
+          <label class="opt"><input type="checkbox" name="temas" value="Direito e proteção jurídica">Direito e proteção jurídica</label>
+          <label class="opt"><input type="checkbox" name="temas" value="Viagens e visão global">Viagens e visão global</label>
+          <label class="opt"><input type="checkbox" name="temas" value="Networking estratégico">Networking estratégico</label>
+        </div>
+        <div class="err">Marque de 1 a 5 temas.</div>
+      </div>
+      <div class="q" data-req="radio" data-name="viagens_nac">
+        <span class="t">Interesse em viagens nacionais para cursos e eventos? <span class="req">*</span></span>
+        <div class="opts">
+          <label class="opt"><input type="radio" name="viagens_nac" value="Sim, com certeza">Sim, com certeza</label>
+          <label class="opt"><input type="radio" name="viagens_nac" value="Talvez, dependendo do evento">Talvez, dependendo do evento</label>
+          <label class="opt"><input type="radio" name="viagens_nac" value="Tenho interesse, mas com restrições">Tenho interesse, mas com restrições</label>
+          <label class="opt"><input type="radio" name="viagens_nac" value="Não neste momento">Não neste momento</label>
+        </div>
+        <div class="err">Escolha uma opção.</div>
+      </div>
+      <div class="q">
+        <span class="t">E experiências internacionais no futuro (NRF em Nova York, Orlando, maratonas...)?</span>
+        <div class="opts">
+          <label class="opt"><input type="radio" name="viagens_int" value="Sim, seria incrível">Sim, seria incrível</label>
+          <label class="opt"><input type="radio" name="viagens_int" value="Talvez no futuro">Talvez no futuro</label>
+          <label class="opt"><input type="radio" name="viagens_int" value="Tenho restrições">Tenho restrições</label>
+          <label class="opt"><input type="radio" name="viagens_int" value="Não tenho interesse">Não tenho interesse</label>
+        </div>
+      </div>
+      <div class="nav"><button type="button" class="btn o" data-go="4">Voltar</button><button type="button" class="btn" data-go="6">Continuar</button></div>
+    </section>
+
+    <!-- 06 MOTIVAÇÃO -->
+    <section class="step" data-step="6">
+      <div class="num">06 · Motivação e propósito</div>
+      <h2>Por que o Black</h2>
+      <div class="q" data-req="radio" data-name="soube">
+        <span class="t">Como você soube do ProdutivaMente Black? <span class="req">*</span></span>
+        <div class="opts">
+          <label class="opt"><input type="radio" name="soube" value="Indicação de conhecido">Indicação de conhecido</label>
+          <label class="opt"><input type="radio" name="soube" value="Redes sociais">Redes sociais</label>
+          <label class="opt"><input type="radio" name="soube" value="Palestra ou evento">Palestra ou evento</label>
+          <label class="opt"><input type="radio" name="soube" value="Contato direto do Kleber">Contato direto do Kleber</label>
+          <label class="opt"><input type="radio" name="soube" value="Outro" data-other="soube_outro">Outro</label>
+        </div>
+        <input class="other" type="text" name="soube_outro" id="soube_outro" placeholder="Conte como" maxlength="100">
+        <div class="err">Escolha uma opção.</div>
+      </div>
+      <div class="q" data-req="check" data-name="atraiu" data-max="3">
+        <span class="t">O que mais te atraiu na proposta? <span class="req">*</span></span>
+        <span class="h">Marque até 3 opções.</span>
+        <div class="opts">
+          <label class="opt"><input type="checkbox" name="atraiu" value="Networking e conexões">Networking e conexões</label>
+          <label class="opt"><input type="checkbox" name="atraiu" value="Encontros presenciais">Encontros presenciais</label>
+          <label class="opt"><input type="checkbox" name="atraiu" value="Conteúdo e temas">Conteúdo e temas</label>
+          <label class="opt"><input type="checkbox" name="atraiu" value="Saúde em grupo">Saúde em grupo</label>
+          <label class="opt"><input type="checkbox" name="atraiu" value="Clube do Livro">Clube do Livro</label>
+          <label class="opt"><input type="checkbox" name="atraiu" value="Viagens em grupo">Viagens em grupo</label>
+          <label class="opt"><input type="checkbox" name="atraiu" value="Kit de boas-vindas">Kit de boas-vindas</label>
+          <label class="opt"><input type="checkbox" name="atraiu" value="Perfil do Kleber Fernandes">Perfil do Kleber Fernandes</label>
+          <label class="opt"><input type="checkbox" name="atraiu" value="Conceito de comunidade">Conceito de comunidade</label>
+          <label class="opt"><input type="checkbox" name="atraiu" value="Outro" data-other="atraiu_outro">Outro</label>
+        </div>
+        <input class="other" type="text" name="atraiu_outro" id="atraiu_outro" placeholder="O quê?" maxlength="100">
+        <div class="err">Marque de 1 a 3 opções.</div>
+      </div>
+      <div class="q" data-req="long"><label class="t" for="porque">Por que você quer fazer parte do ProdutivaMente Black? <span class="req">*</span></label><span class="h">Seja específico: o que te trouxe até aqui?</span><textarea id="porque" name="porque" maxlength="2000"></textarea><div class="err">Conte em algumas palavras.</div></div>
+      <div class="q" data-req="long"><label class="t" for="desafio">Qual o seu maior desafio ou objetivo nos próximos 12 meses? <span class="req">*</span></label><textarea id="desafio" name="desafio" maxlength="2000"></textarea><div class="err">Conte em algumas palavras.</div></div>
+      <div class="q" data-req="long"><label class="t" for="contribuir">Como você pode contribuir com o grupo? Que valor você traz? <span class="req">*</span></label><span class="h">Buscamos quem tem tanto a aprender quanto a oferecer.</span><textarea id="contribuir" name="contribuir" maxlength="2000"></textarea><div class="err">Conte em algumas palavras.</div></div>
+      <div class="q"><label class="t" for="indicacao">Tem alguém para indicar como candidato ao clube?</label><span class="h">Opcional. Nome e WhatsApp ou e-mail da pessoa indicada.</span><textarea id="indicacao" name="indicacao" maxlength="600" style="min-height:70px"></textarea></div>
+      <div class="nav"><button type="button" class="btn o" data-go="5">Voltar</button><button type="button" class="btn" data-go="7">Continuar</button></div>
+    </section>
+
+    <!-- 07 COMPROMISSO -->
+    <section class="step" data-step="7">
+      <div class="num">07 · Compromisso e confirmação</div>
+      <h2>Para fechar</h2>
+      <p>Ao enviar esta ficha, declaro que:</p>
+      <ul class="decl">
+        <li>Compreendo que a associação passa por curadoria e aprovação pessoal de Kleber Fernandes.</li>
+        <li>Comprometo-me a participar ativamente dos encontros do clube.</li>
+        <li>Respeito a confidencialidade das informações compartilhadas pelo grupo.</li>
+        <li>Concordo com o espírito colaborativo, respeitoso e construtivo do ProdutivaMente Black.</li>
+      </ul>
+      <div class="q" data-req="radio" data-name="concorda">
+        <span class="t">Você leu e concorda com os compromissos acima? <span class="req">*</span></span>
+        <div class="opts one">
+          <label class="opt"><input type="radio" name="concorda" value="Sim, concordo e quero fazer parte">Sim, concordo e quero fazer parte do ProdutivaMente Black</label>
+          <label class="opt"><input type="radio" name="concorda" value="Ainda tenho dúvidas e prefiro conversar antes">Ainda tenho dúvidas e prefiro conversar antes</label>
+        </div>
+        <div class="err">Escolha uma opção.</div>
+      </div>
+      <div class="q" data-req="consent" data-name="consentimento">
+        <label class="opt"><input type="checkbox" name="consentimento" value="Sim">Autorizo a Produtivamente a guardar e usar estes dados para avaliar a minha candidatura ao clube e falar comigo sobre ela por WhatsApp e e-mail.</label>
+        <div class="err">Para enviar, é preciso autorizar o uso dos dados.</div>
+      </div>
+      <p class="priv">As suas respostas vão direto para o Kleber, ficam guardadas de forma privada e não são compartilhadas com outros membros nem com terceiros. Se a candidatura não for aprovada, você pode pedir que elas sejam apagadas. Saiba mais em <a href="../../privacidade/">Como cuidamos dos seus dados</a>.</p>
+      <div class="alert" id="falha">Não conseguimos enviar agora. Confira a sua internet e tente de novo. Se continuar, <a id="falhawa" href="#">fale com o Kleber no WhatsApp</a>.</div>
+      <div class="nav"><button type="button" class="btn o" data-go="6">Voltar</button><button type="submit" class="btn" id="enviar">Enviar candidatura</button></div>
+    </section>
+  </form>
+
+  <section class="step done" id="pronto">
+    <div class="ok">✓</div>
+    <h2>Candidatura enviada</h2>
+    <p class="it">"Ninguém chega a lugar nenhum sozinho."</p>
+    <ol>
+      <li>O Kleber recebe a sua ficha e avalia o seu perfil pessoalmente.</li>
+      <li>Você recebe o retorno pelo WhatsApp que informou.</li>
+      <li>Se a admissão não for aprovada, o valor da adesão é devolvido integralmente.</li>
+    </ol>
+    <a class="btn o" href="../../#black">Voltar à página do Black</a>
+  </section>
+</main>
+
+<footer>ProdutivaMente Black · Natal/RN · Confidencial, uso exclusivo da curadoria do clube</footer>
+
+<script>
+(function () {
+  'use strict';
+  var CONFIG = {
+    ENDPOINT: 'https://script.google.com/macros/s/AKfycbwDf3RjZc5niQ0GZXa0rSWiG6e2OULgyWN496cb_Ghrc_pQX3eAvzHY6BA1WmMPtTo10w/exec', // endereço /exec do Apps Script "Produtivamente Black - Candidaturas"
+    WHATSAPP: '5584994174808',
+    RASCUNHO: 'pb-ficha-rascunho'
+  };
+  var form = document.getElementById('ficha');
+  var steps = [].slice.call(form.querySelectorAll('.step'));
+  var total = steps.length;
+  var atual = 0;
+
+  function q(sel, ctx) { return (ctx || document).querySelector(sel); }
+  function qa(sel, ctx) { return [].slice.call((ctx || document).querySelectorAll(sel)); }
+
+  function mostrar(i) {
+    steps.forEach(function (s, k) { s.classList.toggle('on', k === i); });
+    atual = i;
+    q('#pbar').style.width = Math.round((i / (total - 1)) * 100) + '%';
+    q('#plbl').textContent = 'Etapa ' + (i + 1) + ' de ' + total;
+    window.scrollTo({ top: q('.prog').offsetTop - 80, behavior: 'smooth' });
+    var f = steps[i].querySelector('input:not([type=radio]):not([type=checkbox]),textarea');
+    if (f && window.innerWidth > 760) setTimeout(function () { f.focus({ preventScroll: true }); }, 250);
+  }
+
+  function valido(box) {
+    var tipo = box.getAttribute('data-req'), nome = box.getAttribute('data-name'), ok = true;
+    var campo = box.querySelector('input[type=text],input[type=email],input[type=tel],input[type=date],textarea');
+    if (tipo === 'text') ok = campo.value.trim().length >= (campo.name === 'nome' ? 5 : 2) && (campo.name !== 'nome' || /\s/.test(campo.value.trim()));
+    else if (tipo === 'email') ok = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(campo.value.trim());
+    else if (tipo === 'tel') { var d = campo.value.replace(/\D+/g, ''); ok = d.length >= 10 && d.length <= 13; }
+    else if (tipo === 'long') ok = campo.value.trim().length >= 3;
+    else if (tipo === 'radio') {
+      var r = box.querySelector('input[name="' + nome + '"]:checked');
+      ok = !!r;
+      if (ok && r.getAttribute('data-other')) ok = q('#' + r.getAttribute('data-other')).value.trim().length > 1;
+    } else if (tipo === 'check') {
+      var marcados = qa('input[name="' + nome + '"]:checked', box), max = Number(box.getAttribute('data-max') || 99);
+      ok = marcados.length >= 1 && marcados.length <= max;
+      var outro = marcados.filter(function (c) { return c.getAttribute('data-other'); })[0];
+      if (ok && outro) ok = q('#' + outro.getAttribute('data-other')).value.trim().length > 1;
+    } else if (tipo === 'consent') ok = box.querySelector('input').checked;
+    box.classList.toggle('bad', !ok);
+    return ok;
+  }
+
+  function etapaOk(i) {
+    var ruins = qa('[data-req]', steps[i]).filter(function (b) { return !valido(b); });
+    if (ruins.length) { ruins[0].scrollIntoView({ behavior: 'smooth', block: 'center' }); return false; }
+    return true;
+  }
+
+  qa('[data-go]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var alvo = Number(b.getAttribute('data-go'));
+      if (alvo > atual && !etapaOk(atual)) return;
+      salvar();
+      mostrar(alvo);
+    });
+  });
+
+  // campos "Outro" e limite de opções
+  form.addEventListener('change', function (e) {
+    var t = e.target;
+    if (t.type === 'radio' || t.type === 'checkbox') {
+      qa('input[name="' + t.name + '"]').forEach(function (i) {
+        var o = i.getAttribute('data-other');
+        if (o) q('#' + o).classList.toggle('on', i.checked);
+      });
+      var box = t.closest('[data-max]');
+      if (box && t.checked) {
+        var max = Number(box.getAttribute('data-max'));
+        if (qa('input:checked', box).length > max) { t.checked = false; box.classList.add('bad'); return; }
+      }
+      if (t.name === 'pagamento') q('#naopagou').classList.toggle('on', t.value === 'Ainda não paguei');
+    }
+    var b = t.closest('.q.bad'); if (b) valido(b);
+    salvar();
+  });
+  form.addEventListener('input', function (e) { var b = e.target.closest('.q.bad'); if (b) valido(b); });
+
+  // máscara simples de WhatsApp
+  q('#whatsapp').addEventListener('input', function () {
+    var d = this.value.replace(/\D+/g, '').slice(0, 11);
+    if (d.length > 6) this.value = '(' + d.slice(0, 2) + ') ' + d.slice(2, d.length - 4) + '-' + d.slice(-4);
+    else if (d.length > 2) this.value = '(' + d.slice(0, 2) + ') ' + d.slice(2);
+  });
+
+  function dados() {
+    var d = {};
+    qa('input,textarea', form).forEach(function (i) {
+      if (!i.name) return;
+      if (i.type === 'radio') { if (i.checked) d[i.name] = i.value; }
+      else if (i.type === 'checkbox') { if (i.checked) (d[i.name] = d[i.name] || []).push(i.value); }
+      else d[i.name] = i.value.trim();
+    });
+    return d;
+  }
+
+  // rascunho no próprio aparelho, apagado depois do envio
+  function salvar() {
+    try { var d = dados(); delete d.hp; localStorage.setItem(CONFIG.RASCUNHO, JSON.stringify(d)); } catch (e) {}
+  }
+  function restaurar() {
+    var d; try { d = JSON.parse(localStorage.getItem(CONFIG.RASCUNHO) || 'null'); } catch (e) {}
+    if (!d) return;
+    qa('input,textarea', form).forEach(function (i) {
+      if (!i.name || !(i.name in d) || i.name === 'hp') return;
+      var v = d[i.name];
+      if (i.type === 'radio') i.checked = v === i.value;
+      else if (i.type === 'checkbox') i.checked = Array.isArray(v) ? v.indexOf(i.value) >= 0 : !!v;
+      else i.value = v;
+    });
+    qa('input[data-other]:checked').forEach(function (i) { q('#' + i.getAttribute('data-other')).classList.add('on'); });
+    var p = form.querySelector('input[name=pagamento]:checked');
+    if (p && p.value === 'Ainda não paguei') q('#naopagou').classList.add('on');
+  }
+  restaurar();
+
+  var inicio = Date.now();
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    for (var i = 0; i < total; i++) { if (!etapaOk(i)) { if (i !== atual) mostrar(i); return; } }
+    var d = dados();
+    d.tipo = 'candidatura_black';
+    d.tempo_ms = Date.now() - inicio;
+    d.pagina = location.pathname;
+    var btn = q('#enviar');
+    btn.disabled = true; btn.textContent = 'Enviando...';
+    q('#falha').classList.remove('on');
+    enviar(d).then(function (ok) {
+      if (!ok) throw 0;
+      try { localStorage.removeItem(CONFIG.RASCUNHO); } catch (e) {}
+      form.hidden = true;
+      q('#pronto').classList.add('on');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }).catch(function () {
+      btn.disabled = false; btn.textContent = 'Enviar candidatura';
+      q('#falhawa').href = 'https://wa.me/' + CONFIG.WHATSAPP + '?text=' + encodeURIComponent('Olá, Kleber! Tentei enviar a minha ficha de candidatura ao Black pelo site e não consegui.');
+      q('#falha').classList.add('on');
+    });
+  });
+
+  function enviar(d) {
+    if (window.FICHA_DEMO) return new Promise(function (r) { setTimeout(function () { r(true); }, 700); });
+    if (!CONFIG.ENDPOINT) return Promise.resolve(false);
+    var corpo = JSON.stringify(d);
+    return fetch(CONFIG.ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: corpo })
+      .then(function (r) { return r.json(); })
+      .then(function (j) { return !!(j && j.ok); })
+      .catch(function () {
+        // se o navegador não deixar ler a resposta, envia mesmo assim sem esperar o retorno
+        return fetch(CONFIG.ENDPOINT, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: corpo })
+          .then(function () { return true; }, function () { return false; });
+      });
+  }
+})();
+</script>
+</body>
+</html>
