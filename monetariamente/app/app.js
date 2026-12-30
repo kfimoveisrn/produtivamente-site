@@ -96,7 +96,8 @@ function chave(desc) {
 function categorizar(desc, valor) {
   const n = norm(desc);
   for (const r of S.regras) if (n.includes(r.m)) return r.c;
-  if (/PAGAMENTO (DE |DA )?FATURA|PAGTO FATURA|PAG FATURA|PAGAMENTO CARTAO|PAGTO CARTAO|PAG CARTAO|DEB(ITO)? AUT(OMATICO)?\.? (DE )?FATURA|FATURA CARTAO|CONTAMAX|APLICACAO AUTOMATICA|RESGATE AUTOMATICO/.test(n)) return 'transferencias';
+  if (/PAGAMENTO (DE |DA )?FATURA|PAGTO FATURA|PAG FATURA|PAGAMENTO CARTAO|PAGTO CARTAO|PAG CARTAO|DEB(ITO)? AUT(OMATICO)?\.? (DE )?FATURA|FATURA CARTAO/.test(n)) return 'transferencias';
+  if (/APLICACAO|APLIC\.? |RESGATE|CONTAMAX|INVEST(IMENTO)? AUTOMATICO|APLIC AUT|RENDE FACIL|\bLCA\b|\bLCI\b|\bCDB\b|\bRDB\b|TESOURO|CORRETORA|DTVM|XP INVEST|BTG|NUINVEST|RICO INVEST|CLEAR CORRETORA|REMUNERACAO APLICACAO|FUNDO DE INVEST|APLICACAO EM FUNDO|PREVIDENCIA|POUPANCA/.test(n)) return 'aportes';
   const rec = REGRAS_PADRAO.find(([c]) => c === 'receitas');
   if (valor > 0 && rec && rec[1].some(w => n.includes(w))) return 'receitas';
   for (const [cat, ws] of REGRAS_PADRAO) {
@@ -329,7 +330,8 @@ function lerExtratoPDF(linhas, nomeArq) {
     const nd = norm(r.desc);
     if (/PAGAMENTO (DE |DA )?FATURA|PAGTO FATURA|PAG FATURA|PAGAMENTO RECEBIDO|PAGAMENTO EFETUADO|PAGAMENTO - OBRIGADO|PAGAMENTO OBRIGADO|PAGAMENTO CARTAO|PAGTO CARTAO|PAG CARTAO|DEB(ITO)? AUT(OMATICO)?\.? (DE )?FATURA|FATURA CARTAO/.test(nd)) { r.cat = 'transferencias'; if (cartao) r.marcado = false; }
     else if (!cartao && titular && nd.includes(titular) && !/SALARIO|VENCIMENTO|PROVENTO|REMUNERACAO|HONORARIO/.test(nd)) r.cat = 'transferencias';
-    else if (!cartao && /APLICACAO|APLIC\.? |RESGATE|CONTAMAX|INVEST(IMENTO)? AUTOMATICO|APLIC AUT|RENDE FACIL|POUPANCA|TRANSF(ERENCIA)? ENTRE CONTAS|MESMA TITULARIDADE|TRANSFERENCIA PROGRAMADA|VENCIMENTO DE (LCA|LCI|CDB|RDB)|\bLCA\b|\bLCI\b|CDB|RDB|REMUNERACAO APLICACAO/.test(nd)) r.cat = 'transferencias';
+    else if (!cartao && /APLICACAO|APLIC\.? |RESGATE|CONTAMAX|INVEST(IMENTO)? AUTOMATICO|APLIC AUT|RENDE FACIL|\bLCA\b|\bLCI\b|\bCDB\b|\bRDB\b|TESOURO|CORRETORA|DTVM|XP INVEST|BTG|NUINVEST|RICO INVEST|CLEAR CORRETORA|REMUNERACAO APLICACAO|FUNDO DE INVEST|APLICACAO EM FUNDO|PREVIDENCIA|POUPANCA/.test(nd)) r.cat = 'aportes';
+    else if (!cartao && /TRANSF(ERENCIA)? ENTRE CONTAS|MESMA TITULARIDADE|TRANSFERENCIA PROGRAMADA/.test(nd)) r.cat = 'transferencias';
   }
   return {rows, cartao, pdf: true};
 }
@@ -616,7 +618,7 @@ TELAS.painel = () => {
   return `${S.demo && LICENCA.url && !L.ok ? `<section class="card" style="border:2px solid var(--gold)"><b>Você está vendo uma demonstração.</b><p class="small" style="margin:4px 0 8px">Os dados de exemplo não ficam salvos. Para usar com os seus números, ative a sua licença.</p><button class="btn full" id="vlic">Ativar minha licença</button></section>` : ''}
   <div class="acts"><button class="btn" data-ir="importar">${svgI('up')}Importar extrato ou fatura</button><button class="btn sec" data-novo2>+ Lançar à mão</button></div>
   <div class="month"><button data-m="-1" aria-label="Mês anterior">‹</button><b>${mesNome(V.mes)}</b><button data-m="1" aria-label="Próximo mês">›</button></div>
-  ${r.n ? `<p class="frase">Em ${mesNome(V.mes).replace(' de ', ' de ')}, entraram <b>${brl0(r.ent)}</b> e saíram <b>${brl0(r.sai)}</b>, ${r.saldo >= 0 ? 'uma sobra de' : 'um déficit de'} <b class="${r.saldo >= 0 ? 'in' : 'out'}">${brl0(Math.abs(r.saldo))}</b>${r.ent >= 100 && Math.abs(r.taxa) <= 999 ? ` (${r.taxa.toLocaleString('pt-BR', {maximumFractionDigits: 1})}% da renda)` : ''}${r.guardado > 0 ? `, e você guardou <b>${brl0(r.guardado)}</b> em investimentos` : ''}.</p>`
+  ${r.n ? `<p class="frase">Em ${mesNome(V.mes).replace(' de ', ' de ')}, entraram <b>${brl0(r.ent)}</b> e saíram <b>${brl0(r.sai)}</b>, ${r.saldo >= 0 ? 'uma sobra de' : 'um déficit de'} <b class="${r.saldo >= 0 ? 'in' : 'out'}">${brl0(Math.abs(r.saldo))}</b>${r.ent >= 100 && Math.abs(r.taxa) <= 999 ? ` (${r.taxa.toLocaleString('pt-BR', {maximumFractionDigits: 1})}% da renda)` : ''}${r.guardado > 0 ? `, e você guardou <b>${brl0(r.guardado)}</b> em investimentos` : r.guardado < 0 ? `, e você resgatou <b>${brl0(-r.guardado)}</b> dos investimentos` : ''}.</p>`
     : `<section class="card hero"><h3>Comece pelo extrato</h3><p class="mute" style="margin:6px 0 12px">Baixe o extrato da sua conta e a fatura do cartão no app do banco, em OFX ou CSV, e importe aqui. Em um minuto você vê o mês inteiro.</p><button class="btn full" data-ir="importar">Importar extrato ou fatura</button></section>`}
   <section class="tiles">
     ${tile('Renda do mês', brl0(r.ent), ant.ent ? sinal(r.ent - ant.ent) + ' no mês' : '', 'in')}
@@ -1474,8 +1476,8 @@ LIGAR.importar = el => {
     const desenha = () => {
       const inv = cart.checked;
       const lista = P.pdf ? P.rows : P.rows.slice(0, 5);
-      let te = 0, ts = 0; for (const r of P.rows) { if (P.pdf && !r.marcado) continue; const v = inv ? -r.valor : r.valor; const c = r.cat || categorizar(r.desc, v); if (c === 'transferencias') continue; if (v > 0) te += v; else ts -= v; }
-      el.querySelector('#tots').innerHTML = `Entradas <b class="in">${brl(te)}</b> · Saídas <b class="out">${brl(ts)}</b> <span class="mute">(sem transferências)</span>`;
+      let te = 0, ts = 0, ti = 0; for (const r of P.rows) { if (P.pdf && !r.marcado) continue; const v = inv ? -r.valor : r.valor; const c = r.cat || categorizar(r.desc, v); if (c === 'transferencias') continue; if (c === 'aportes') { ti -= v; continue; } if (v > 0) te += v; else ts -= v; }
+      el.querySelector('#tots').innerHTML = `Entradas <b class="in">${brl(te)}</b> · Saídas <b class="out">${brl(ts)}</b>${ti ? ` · ${ti > 0 ? 'Investido' : 'Resgatado'} <b>${brl(Math.abs(ti))}</b>` : ''} <span class="mute">(sem transferências)</span>`;
       prev.innerHTML = lista.map((r, i) => { const v = inv ? -r.valor : r.valor; return `<li style="cursor:default;${P.pdf && !r.marcado ? 'opacity:.45' : ''}">${P.pdf ? `<input type="checkbox" data-mk="${i}" ${r.marcado ? 'checked' : ''} style="width:22px;height:22px;margin-right:10px;flex:none">` : ''}<div class="d"><b>${esc(r.desc)}</b><span>${pd(r.data).toLocaleDateString('pt-BR')} · ${catOf(r.cat || categorizar(r.desc, v)).n}${r.parcela ? ' · parcela ' + esc(r.parcela) : ''}${r.compra && r.compra !== r.data ? ' · compra em ' + pd(r.compra).toLocaleDateString('pt-BR') : ''}</span></div><div class="a ${v > 0 ? 'in' : ''}" ${P.pdf ? `data-sg="${i}" style="cursor:pointer"` : ''}>${brl(v)}</div></li>`; }).join('');
       if (P.pdf) {
         prev.querySelectorAll('[data-mk]').forEach(c => c.onchange = () => { P.rows[+c.dataset.mk].marcado = c.checked; desenha(); el.querySelector('#imp').textContent = `Importar ${P.rows.filter(r => r.marcado).length} movimentos`; });
