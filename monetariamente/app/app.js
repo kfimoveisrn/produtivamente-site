@@ -588,6 +588,26 @@ function marcarConta(id, k) {
   f.pagosAuto = (f.pagosAuto || []).filter(m => m !== k);
   return marcarFixo(f, k);
 }
+function linkGoogleAgenda(nome, dia, nota) {
+  // lembrete mensal às 9h da véspera do vencimento; dia 1 vira o último dia do mês anterior
+  const pd2 = n => String(n).padStart(2, '0'), agora = new Date();
+  const vespera = dia > 1 ? dia - 1 : -1;
+  let y = agora.getFullYear(), m = agora.getMonth();
+  const diaEm = (yy, mm) => vespera === -1 ? new Date(yy, mm + 1, 0).getDate() : Math.min(vespera, new Date(yy, mm + 1, 0).getDate());
+  let d = new Date(y, m, diaEm(y, m), 9);
+  if (d < agora) { m++; if (m > 11) { m = 0; y++; } d = new Date(y, m, diaEm(y, m), 9); }
+  const f = x => `${x.getFullYear()}${pd2(x.getMonth() + 1)}${pd2(x.getDate())}T${pd2(x.getHours())}${pd2(x.getMinutes())}00`;
+  const fim = new Date(d.getTime() + 15 * 60000);
+  const p = new URLSearchParams({action: 'TEMPLATE', text: 'Amanhã vence: ' + nome, dates: f(d) + '/' + f(fim), details: nota, recur: 'RRULE:FREQ=MONTHLY;BYMONTHDAY=' + vespera,
+    ctz: Intl.DateTimeFormat().resolvedOptions().timeZone || 'America/Sao_Paulo'});
+  return 'https://calendar.google.com/calendar/render?' + p.toString();
+}
+function lembretesLista() {
+  const l = [];
+  for (const c of S.fixos) if (c.tipo === 'despesa' && c.ativo !== false && c.lembrar !== false && c.forma !== 'cartao') l.push({nome: c.nome, dia: c.dia || 1, nota: (c.valor ? 'Valor ' + brl(c.valor) + '. ' : '') + formaNome(c.forma || 'boleto') + '. Monetariamente'});
+  for (const c of cartoesL()) if (c.vence) l.push({nome: 'fatura ' + c.nome, dia: c.vence, nota: 'Fatura do cartão. Monetariamente'});
+  return l.sort((a, b) => a.dia - b.dia);
+}
 function calendarioICS() {
   const lin = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Produtivamente//Monetariamente//PT', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'];
   const hj = hoje().replace(/-/g, ''), st = new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z';
@@ -781,8 +801,11 @@ TELAS.fixos = () => {
       return `<li style="flex-wrap:wrap;${ativo ? '' : 'opacity:.55'}"><div class="d" data-ed="${c.id}"><b>${esc(c.nome)}</b><span>${c.variavel ? 'Variável' : 'Fixa'} · dia ${c.dia || '-'}${c.fim ? ' · até ' + mesC(c.fim) : ''}</span></div><div class="a in">${c.valor ? brl(c.valor) : '-'}</div>
       ${ativo ? `<div class="row" style="width:100%;justify-content:space-between">${pago ? `<span class="pill ok">${(c.pagosAuto || []).includes(k) ? 'Recebida (pelo extrato)' : 'Recebida'}</span>` : '<span class="pill">A receber</span>'}<button class="link" data-pg="${c.id}">${pago ? 'Desmarcar' : 'Marcar como recebida'}</button></div>` : ''}</li>`; }).join('')}</ul>` : '<p class="small mute" style="margin-top:6px">Cadastre o salário e outras receitas, fixas ou variáveis.</p>'}</section>
   <section class="card"><div class="row sp"><h3>Cartões de crédito</h3><button class="link" id="addc">+ Cartão</button></div>${cards.length ? `<ul class="list">${cards.map(c => `<li data-edc="${c.id}"><div class="d"><b>${esc(c.nome)}</b><span>${c.vence ? 'Fecha dia ' + (c.fecha || '-') + ' · vence dia ' + c.vence : 'Toque para informar fechamento e vencimento'}</span></div><div class="a">${brl(faturaCartao(c, k))}</div></li>`).join('')}</ul>` : '<p class="small mute" style="margin-top:6px">Cadastre seus cartões com o dia de fechamento e de vencimento da fatura.</p>'}</section>
-  <section class="card"><h3>Lembretes no celular</h3><p class="small mute" style="margin-top:4px">Coloque no calendário do celular um aviso na véspera de cada vencimento, todo mês. No iPhone, toque em "Adicionar tudo" depois de abrir o arquivo.</p>
-    <button class="btn sec full" id="ics" style="margin-top:8px">Adicionar lembretes ao calendário</button></section>`;
+  <section class="card"><h3>Lembretes no celular</h3><p class="small mute" style="margin-top:4px">Um aviso às 9h da véspera de cada vencimento, todo mês.</p>
+    <p class="small" style="margin:10px 0 4px"><b>iPhone ou celular Samsung:</b> adiciona todos de uma vez. No iPhone, toque em "Adicionar tudo" depois de abrir o arquivo.</p>
+    <button class="btn sec full" id="ics">Adicionar todos ao calendário</button>
+    ${lembretesLista().length ? `<p class="small" style="margin:14px 0 0"><b>Google Agenda (Android e computador):</b> toque em cada conta e depois em Salvar no Google Agenda.</p>
+    <ul class="list">${lembretesLista().map(l => `<li><div class="d"><b>${esc(l.nome[0].toUpperCase() + l.nome.slice(1))}</b><span>vence dia ${l.dia}</span></div><a class="link" href="${esc(linkGoogleAgenda(l.nome, l.dia, l.nota))}" target="_blank" rel="noopener">Google Agenda</a></li>`).join('')}</ul>` : ''}</section>`;
 };
 function editarCartao(c) {
   const nv = !c; c = c || {id: uid(), nome: '', tipo: 'cartao'};
