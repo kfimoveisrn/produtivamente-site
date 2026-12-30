@@ -96,7 +96,7 @@ function chave(desc) {
 function categorizar(desc, valor) {
   const n = norm(desc);
   for (const r of S.regras) if (n.includes(r.m)) return r.c;
-  if (/PAGAMENTO (DE |DA )?FATURA|PAGTO FATURA|PAG FATURA/.test(n)) return 'transferencias';
+  if (/PAGAMENTO (DE |DA )?FATURA|PAGTO FATURA|PAG FATURA|PAGAMENTO CARTAO|PAGTO CARTAO|PAG CARTAO|DEB(ITO)? AUT(OMATICO)?\.? (DE )?FATURA|FATURA CARTAO|CONTAMAX|APLICACAO AUTOMATICA|RESGATE AUTOMATICO/.test(n)) return 'transferencias';
   for (const [cat, ws] of REGRAS_PADRAO) {
     if (valor < 0 && cat === 'receitas') continue;
     if (ws.some(w => n.includes(w))) return cat;
@@ -189,22 +189,25 @@ async function pdfLinhas(f, maxPag) {
     }
   }
   if (!doc) return null;
-  const linhas = [];
+  const linhas = [], meta = [];
+  linhas.meta = meta;
   for (let p = 1; p <= Math.min(doc.numPages, maxPag || 30); p++) {
     const tc = await (await doc.getPage(p)).getTextContent(), porY = {};
-    for (const it of tc.items) { if (!it.str || !it.str.trim()) continue; const y = Math.round(it.transform[5] / 2) * 2; (porY[y] = porY[y] || []).push([it.transform[4], it.str]); }
+    for (const it of tc.items) { if (!it.str || !it.str.trim()) continue; const y = Math.round(it.transform[5] / 2) * 2; (porY[y] = porY[y] || []).push([it.transform[4], it.str, it.width || 0]); }
     Object.keys(porY).map(Number).sort((a, b) => b - a).forEach(y => {
-      let seg = '';
-      for (const [, str] of porY[y].sort((a, b) => a[0] - b[0])) {
+      let seg = '', its = [];
+      const fecha = () => { if (seg.trim()) { linhas.push(seg.replace(/\s+/g, ' ').trim()); meta.push(its); } seg = ''; its = []; };
+      for (const [x, str, w] of porY[y].sort((a, b) => a[0] - b[0])) {
         const ini = /^\s*\d{1,2}[\/.-]\d{1,2}([\/.-]\d{2,4})?(\s|$)/.test(str) || /^\s*\d{1,2}\s+(JAN|FEV|MAR|ABR|MAI|JUN|JUL|AGO|SET|OUT|NOV|DEZ)/i.test(str);
-        if (ini && /\d,\d{2}/.test(seg)) { linhas.push(seg.replace(/\s+/g, ' ').trim()); seg = ''; }
-        seg += ' ' + str;
+        if (ini && /\d,\d{2}/.test(seg)) fecha();
+        seg += ' ' + str; its.push({x: x + w / 2, s: str});
       }
-      if (seg.trim()) linhas.push(seg.replace(/\s+/g, ' ').trim());
+      fecha();
     });
   }
   return linhas;
 }
+function capNome(n) { n = String(n || '').trim(); return n === n.toUpperCase() ? n.toLowerCase().replace(/(^|\s)(\S)/g, (a, b, c) => b + c.toUpperCase()).replace(/\b(Da|De|Do|Das|Dos|E)\b/g, w => w.toLowerCase()) : n; }
 function sugerirNomeConta(t, cartao) {
   const n = norm(t), bancos = [['NUBANK', 'Nubank'], ['NU PAGAMENTOS', 'Nubank'], ['SANTANDER', 'Santander'], ['ITAU', 'Itaú'], ['BRADESCO', 'Bradesco'], ['CAIXA', 'Caixa'], ['BANCO DO BRASIL', 'Banco do Brasil'], ['BANCO INTER', 'Inter'], ['C6 BANK', 'C6'], ['PICPAY', 'PicPay'], ['MERCADO PAGO', 'Mercado Pago'], ['BTG', 'BTG'], ['XP ', 'XP'], ['SICOOB', 'Sicoob'], ['SICREDI', 'Sicredi'], ['NEON', 'Neon'], ['BANCO PAN', 'Pan'], ['NORDESTE', 'Banco do Nordeste']];
   const b = bancos.find(([k]) => n.includes(k));
@@ -213,18 +216,30 @@ function sugerirNomeConta(t, cartao) {
 const MESES_PDF = {JAN: 1, FEV: 2, MAR: 3, ABR: 4, MAI: 5, JUN: 6, JUL: 7, AGO: 8, SET: 9, OUT: 10, NOV: 11, DEZ: 12};
 function lerExtratoPDF(linhas, nomeArq) {
   const tudo = norm(linhas.join(' ')), hoje = new Date();
-  const anos = {}; (tudo.match(/\b20\d{2}\b/g) || []).forEach(a => { if (+a <= hoje.getFullYear() + 1) anos[a] = (anos[a] || 0) + 1; });
-  const anoBase = +(Object.keys(anos).sort((a, b) => anos[b] - anos[a])[0] || hoje.getFullYear());
-  const cartao = /FATURA|CARTAO DE CREDITO|LIMITE DISPONIVEL|PAGAMENTO MINIMO|VENCIMENTO DA FATURA/.test(tudo);
+  const datasCheias = (tudo.match(/\b\d{1,2}\/\d{1,2}\/20\d{2}\b/g) || []).map(x => { const [d, m, a] = x.split('/').map(Number); return new Date(a, m - 1, d); }).filter(d => d - hoje < 45 * 864e5 && hoje - d < 3 * 365 * 864e5);
+  const anoBase = datasCheias.length ? new Date(Math.max(...datasCheias)).getFullYear() : hoje.getFullYear();
+  const meta = linhas.meta || [];
+  let col = null;
+  const conta = (re) => (tudo.match(re) || []).length;
+  const sinalCartao = conta(/TOTAL DA FATURA|VALOR DA FATURA|VENCIMENTO DA FATURA|PAGAMENTO MINIMO|VALOR MINIMO|LIMITE DE CREDITO|LIMITE DISPONIVEL|LIMITE TOTAL|MELHOR DIA|FATURA DO CARTAO|RESUMO DA FATURA|SUA FATURA|FATURA ATUAL|FECHAMENTO|ENCARGOS|ROTATIVO/g);
+  const sinalConta = conta(/EXTRATO|CONTA CORRENTE|SALDO ANTERIOR|SALDO DO DIA|SALDO DISPONIVEL|SALDO EM CONTA|AGENCIA|PIX RECEBIDO|TED RECEBIDA|DEPOSITO/g);
+  const cartao = sinalCartao > 0 && sinalCartao >= sinalConta;
   let venc = null;
   const mv = tudo.match(/(?:VENCIMENTO|VENCE EM|VENC\.?)[^0-9]{0,40}(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})/) || tudo.match(/(?:VENCIMENTO|VENCE EM)[\s\S]{0,80}?(\d{1,2})[\/.-](\d{1,2})[\/.-](20\d{2})/);
   if (mv) venc = new Date(mv[3].length === 2 ? 2000 + +mv[3] : +mv[3], +mv[2] - 1, +mv[1]);
   else { const fulls = (tudo.match(/\b\d{1,2}\/\d{1,2}\/20\d{2}\b/g) || []).map(x => { const [d, m, a] = x.split('/').map(Number); return new Date(a, m - 1, d); }).filter(d => d - hoje < 60 * 864e5); if (fulls.length) venc = new Date(Math.max(...fulls)); }
   const DIN = /(?:^|\s)(-\s?)?(?:R\$\s?)?(\d{1,3}(?:\.\d{3})*,\d{2})(\s?-|\s?[DC](?![A-Za-z]))?(?=\s|$)/g;
-  const PULA = /^(SALDO|TOTAL|SUBTOTAL|LIMITE|PAGAMENTO MINIMO|VALOR MINIMO|ENCARGOS|JUROS DO ROTATIVO|DATA|HISTORICO|LANCAMENTOS|PAGINA|PAG |CPF|AGENCIA|CONTA)/;
+  const PULA = /^(SALDO|TOTAL|SUBTOTAL|LIMITE|PAGAMENTO MINIMO|VALOR MINIMO|JUROS DO ROTATIVO|DATA$|DATA |HISTORICO|LANCAMENTOS|PAGINA|CPF|AGENCIA$|CONTA$|CONTA CORRENTE$|RESUMO)/;
   const rows = [];
   let algumNeg = false;
-  for (const l of linhas) {
+  for (let li = 0; li < linhas.length; li++) {
+    const l = linhas[li], nl = norm(l), its = meta[li] || [];
+    if (/CREDITO/.test(nl) && /DEBITO/.test(nl) && !/^\d/.test(l)) {
+      const ach = re => { const it = its.find(i => re.test(norm(i.s))); return it ? it.x : null; };
+      const c = {cred: ach(/CREDITO|ENTRADA/), deb: ach(/DEBITO|SAIDA/), saldo: ach(/SALDO/)};
+      if (c.cred != null && c.deb != null) col = c;
+      continue;
+    }
     let m = l.match(/^(\d{1,2})[\/.-](\d{1,2})(?:[\/.-](\d{2,4}))?\s+(.*)$/), dia, mes, ano, resto;
     if (m) { dia = +m[1]; mes = +m[2]; ano = m[3] ? (m[3].length === 2 ? 2000 + +m[3] : +m[3]) : null; resto = m[4]; }
     else if ((m = l.match(/^(\d{1,2})\s+(JAN|FEV|MAR|ABR|MAI|JUN|JUL|AGO|SET|OUT|NOV|DEZ)[A-Z]*\.?(?:\s+(\d{4}))?\s+(.*)$/i))) { dia = +m[1]; mes = MESES_PDF[m[2].toUpperCase()]; ano = m[3] ? +m[3] : null; resto = m[4]; }
@@ -232,11 +247,17 @@ function lerExtratoPDF(linhas, nomeArq) {
     if (!(dia >= 1 && dia <= 31 && mes >= 1 && mes <= 12)) continue;
     const vals = [...resto.matchAll(DIN)];
     if (!vals.length) continue;
-    const v0 = vals[0], neg = !!(v0[1] || (v0[3] && /-|D/i.test(v0[3])));
-    const pos = !!(v0[3] && /C/i.test(v0[3]));
+    const v0 = vals[0];
+    let neg = !!(v0[1] || (v0[3] && /-|D/i.test(v0[3]))), pos = !!(v0[3] && /C/i.test(v0[3]));
+    if (col && !neg && !pos) {
+      const it = its.find(i => i.s.includes(v0[2]));
+      if (it) { const dc = Math.abs(it.x - col.cred), dd = Math.abs(it.x - col.deb), ds = col.saldo != null ? Math.abs(it.x - col.saldo) : 1e9;
+        if (ds < dc && ds < dd) continue; // só saldo nesta linha
+        if (dd < dc) neg = true; else pos = true; }
+    }
     let desc = resto.slice(0, v0.index).replace(/\s+/g, ' ').trim();
     if (!desc && vals.length) desc = resto.replace(DIN, ' ').trim();
-    desc = desc.replace(/\s+\d{1,2}\/\d{1,2}$/, ' ').trim() || 'Movimento';
+    desc = desc.replace(/\s+\d{1,2}\/\d{1,2}$/, ' ').replace(/(\s+\d{4,})+$/, '').trim() || 'Movimento';
     const parc = resto.match(/\b(\d{1,2})\s?\/\s?(\d{1,2})\b/);
     if (PULA.test(norm(desc))) continue;
     let data;
@@ -266,7 +287,9 @@ function lerExtratoPDF(linhas, nomeArq) {
     else if (r.pos || algumNeg) r.valor = r.bruto;
     else r.valor = CRED.test(norm(r.desc)) ? r.bruto : -r.bruto;
     r.marcado = true;
-    if (/PAGAMENTO (DE |DA )?FATURA|PAGTO FATURA|PAG FATURA|PAGAMENTO RECEBIDO|PAGAMENTO EFETUADO|PAGAMENTO - OBRIGADO|PAGAMENTO OBRIGADO/.test(norm(r.desc))) { r.cat = 'transferencias'; if (cartao) r.marcado = false; }
+    const nd = norm(r.desc);
+    if (/PAGAMENTO (DE |DA )?FATURA|PAGTO FATURA|PAG FATURA|PAGAMENTO RECEBIDO|PAGAMENTO EFETUADO|PAGAMENTO - OBRIGADO|PAGAMENTO OBRIGADO|PAGAMENTO CARTAO|PAGTO CARTAO|PAG CARTAO|DEB(ITO)? AUT(OMATICO)?\.? (DE )?FATURA|FATURA CARTAO/.test(nd)) { r.cat = 'transferencias'; if (cartao) r.marcado = false; }
+    else if (!cartao && /APLICACAO|APLIC\.? |RESGATE|CONTAMAX|INVEST(IMENTO)? AUTOMATICO|APLIC AUT|RENDE FACIL|POUPANCA|TRANSF(ERENCIA)? ENTRE CONTAS|MESMA TITULARIDADE/.test(nd)) r.cat = 'transferencias';
   }
   return {rows, cartao, pdf: true};
 }
@@ -375,7 +398,7 @@ function render() {
   if (!S.ativo) { app.innerHTML = telaAtivacao(); ligarAtivacao(); return; }
   const tab = TABS.some(t => t[0] === V.tela);
   const titulo = tab ? (V.tela === 'painel' ? NOME.app : V.tela === 'jornada' ? NOME.jornada : TABS.find(t => t[0] === V.tela)[1]) : TITULOS[V.tela];
-  const sub = V.tela === 'painel' ? (S.demo ? 'Dados de exemplo' : (S.nome ? 'Olá, ' + esc(S.nome) : NOME.assinatura)) : '';
+  const sub = V.tela === 'painel' ? (S.demo ? 'Dados de exemplo' : (S.nome ? 'Olá, ' + esc(capNome(S.nome)) : NOME.assinatura)) : '';
   app.innerHTML = `
     <header class="top">${tab ? '<img src="icones/marca.png" alt="">' : `<button data-voltar aria-label="Voltar">‹ Voltar</button>`}
       <div class="t">${esc(titulo)}${sub ? `<small>${sub}</small>` : ''}</div></header>
@@ -420,7 +443,7 @@ function ligarAtivacao() {
       } catch (x) { er.textContent = 'Sem conexão. Para ativar, o aparelho precisa estar na internet.'; bt.disabled = false; bt.textContent = 'Ativar'; return; }
     }
     L = {ok: true, email, cpf, nome, conf: new Date().toISOString()}; salvarL();
-    S.ativo = true; S.demo = false; S.jornada.inicio = S.jornada.inicio || hoje(); if (!S.nome && nome) S.nome = nome.split(' ')[0]; salvar(); ir('painel');
+    S.ativo = true; S.demo = false; S.jornada.inicio = S.jornada.inicio || hoje(); if (!S.nome && nome) S.nome = capNome(nome.split(' ')[0]); salvar(); ir('painel');
     sheet(`<h3>Bem-vindo!</h3>${nome ? `<p class="small mute">Licença de ${esc(nome)}</p>` : ''}<p>Como você quer ser chamado?</p><input class="i" id="nm" placeholder="Seu primeiro nome" value="${esc(S.nome)}">
       <div class="actions"><button class="btn" id="ok">Começar</button></div>`, el => el.querySelector('#ok').onclick = () => { S.nome = el.querySelector('#nm').value.trim(); salvar(); fechar(); render(); });
   };
@@ -553,12 +576,12 @@ TELAS.painel = () => {
   return `${S.demo && LICENCA.url && !L.ok ? `<section class="card" style="border:2px solid var(--gold)"><b>Você está vendo uma demonstração.</b><p class="small" style="margin:4px 0 8px">Os dados de exemplo não ficam salvos. Para usar com os seus números, ative a sua licença.</p><button class="btn full" id="vlic">Ativar minha licença</button></section>` : ''}
   <div class="acts"><button class="btn" data-ir="importar">${svgI('up')}Importar extrato ou fatura</button><button class="btn sec" data-novo2>+ Lançar à mão</button></div>
   <div class="month"><button data-m="-1" aria-label="Mês anterior">‹</button><b>${mesNome(V.mes)}</b><button data-m="1" aria-label="Próximo mês">›</button></div>
-  ${r.n ? `<p class="frase">Em ${mesNome(V.mes).replace(' de ', ' de ')}, entraram <b>${brl0(r.ent)}</b> e saíram <b>${brl0(r.sai)}</b>, ${r.saldo >= 0 ? 'uma sobra de' : 'um déficit de'} <b class="${r.saldo >= 0 ? 'in' : 'out'}">${brl0(Math.abs(r.saldo))}</b>${r.ent ? ` (${r.taxa.toLocaleString('pt-BR', {maximumFractionDigits: 1})}% da renda)` : ''}${r.guardado > 0 ? `, e você guardou <b>${brl0(r.guardado)}</b> em investimentos` : ''}.</p>`
+  ${r.n ? `<p class="frase">Em ${mesNome(V.mes).replace(' de ', ' de ')}, entraram <b>${brl0(r.ent)}</b> e saíram <b>${brl0(r.sai)}</b>, ${r.saldo >= 0 ? 'uma sobra de' : 'um déficit de'} <b class="${r.saldo >= 0 ? 'in' : 'out'}">${brl0(Math.abs(r.saldo))}</b>${r.ent >= 100 && Math.abs(r.taxa) <= 999 ? ` (${r.taxa.toLocaleString('pt-BR', {maximumFractionDigits: 1})}% da renda)` : ''}${r.guardado > 0 ? `, e você guardou <b>${brl0(r.guardado)}</b> em investimentos` : ''}.</p>`
     : `<section class="card hero"><h3>Comece pelo extrato</h3><p class="mute" style="margin:6px 0 12px">Baixe o extrato da sua conta e a fatura do cartão no app do banco, em OFX ou CSV, e importe aqui. Em um minuto você vê o mês inteiro.</p><button class="btn full" data-ir="importar">Importar extrato ou fatura</button></section>`}
   <section class="tiles">
     ${tile('Renda do mês', brl0(r.ent), ant.ent ? sinal(r.ent - ant.ent) + ' no mês' : '', 'in')}
     ${tile('Despesas do mês', brl0(r.sai), r.extra ? 'Fora da rotina: ' + brl0(r.extra) : (ant.sai ? sinal(r.sai - ant.sai) + ' no mês' : ''), 'out')}
-    ${tile('Sobra do mês', brl0(r.saldo), r.ent ? r.taxa.toLocaleString('pt-BR', {maximumFractionDigits: 1}) + '% da renda' : '', r.saldo >= 0 ? 'in' : 'out')}
+    ${tile('Sobra do mês', brl0(r.saldo), r.ent >= 100 && Math.abs(r.taxa) <= 999 ? r.taxa.toLocaleString('pt-BR', {maximumFractionDigits: 1}) + '% da renda' : '', r.saldo >= 0 ? 'in' : 'out')}
     ${tile('Cartões' + (S.metaCartoes ? ' (meta ' + curto(S.metaCartoes) + ')' : ''), brl0(r.cart), S.metaCartoes ? sinal(r.cart - S.metaCartoes) + ' da meta' : 'Defina uma meta', S.metaCartoes && r.cart > S.metaCartoes ? 'out' : '', 'metas')}
     ${tile('Patrimônio líquido', p ? brl0(p.liq) : 'Cadastrar', p && pa && pa.mes !== p.mes ? sinal(p.liq - pa.liq) + ' no mês' : p ? 'Posição de ' + mesC(p.mes) : 'Bens, investimentos e dívidas', '', 'patrimonio')}
     ${tile('Investimentos e reservas', p ? brl0(p.inv) : '-', p && pa && pa.mes !== p.mes ? sinal(p.inv - pa.inv) + ' no mês' : '', '', 'patrimonio')}
@@ -741,7 +764,7 @@ TELAS.historico = () => {
   return ms.length ? ms.map(m => { const r = resumoMes(m), p = patrimonioMes(m);
     return `<section class="card"><div class="row sp"><h3 style="text-transform:capitalize">${mesNome(m)}</h3><button class="link" data-vm="${m}">Abrir</button></div>
       <div class="grid3" style="margin-top:8px"><div><div class="k">Renda</div><div class="v small in">${brl0(r.ent)}</div></div><div><div class="k">Despesas</div><div class="v small out">${brl0(r.sai)}</div></div><div><div class="k">Sobra</div><div class="v small ${r.saldo >= 0 ? 'in' : 'out'}">${brl0(r.saldo)}</div></div>
-      <div><div class="k">Cartões</div><div class="v small">${brl0(r.cart)}</div></div><div><div class="k">% da renda</div><div class="v small">${r.ent ? r.taxa.toLocaleString('pt-BR', {maximumFractionDigits: 1}) + '%' : '-'}</div></div><div><div class="k">Patrimônio</div><div class="v small">${p ? brl0(p.liq) : '-'}</div></div></div></section>`; }).join('')
+      <div><div class="k">Cartões</div><div class="v small">${brl0(r.cart)}</div></div><div><div class="k">% da renda</div><div class="v small">${r.ent >= 100 && Math.abs(r.taxa) <= 999 ? r.taxa.toLocaleString('pt-BR', {maximumFractionDigits: 1}) + '%' : '-'}</div></div><div><div class="k">Patrimônio</div><div class="v small">${p ? brl0(p.liq) : '-'}</div></div></div></section>`; }).join('')
     : '<div class="empty">Ainda não há meses com movimentos.</div>';
 };
 LIGAR.historico = el => el.querySelectorAll('[data-vm]').forEach(b => b.onclick = () => { V.mes = b.dataset.vm; ir('painel'); });
@@ -1369,7 +1392,7 @@ function mostrarSelo() {
     const w = 360, h = w * img.height / img.width; x.drawImage(img, 540 - w / 2, 170, w, h);
     x.textAlign = 'center'; x.fillStyle = '#c9d6ea'; x.font = '600 34px Montserrat, sans-serif'; x.fillText('EU CONCLUÍ A', 540, 650);
     x.fillStyle = '#f2c230'; let fs = 78; x.font = `800 ${fs}px Montserrat, sans-serif`; while (x.measureText(NOME.jornada.toUpperCase()).width > 900 && fs > 30) { fs -= 2; x.font = `800 ${fs}px Montserrat, sans-serif`; } x.fillText(NOME.jornada.toUpperCase(), 540, 750);
-    x.fillStyle = '#ffffff'; x.font = '700 52px Montserrat, sans-serif'; x.fillText(L.nome || S.nome || '', 540, 860);
+    x.fillStyle = '#ffffff'; x.font = '700 52px Montserrat, sans-serif'; x.fillText(capNome(L.nome || S.nome || ''), 540, 860);
     x.font = '500 34px Montserrat, sans-serif'; x.fillStyle = '#c9d6ea';
     x.fillText(`21 missões · ${pontos()} pontos`, 540, 940);
     x.fillText(new Date().toLocaleDateString('pt-BR', {day: 'numeric', month: 'long', year: 'numeric'}), 540, 990);
@@ -1388,8 +1411,9 @@ TELAS.importar = () => {
   if (importPendente) {
     const p = importPendente, ds = p.rows.map(r => r.data).sort();
     return `<section class="card"><h3>${esc(p.nome)}</h3><p class="small mute" style="margin-top:4px">${p.rows.length} movimentos de ${pd(ds[0]).toLocaleDateString('pt-BR')} a ${pd(ds[ds.length - 1]).toLocaleDateString('pt-BR')}</p>
+      <p class="small" id="tots" style="margin:8px 0 0"></p>
       <label class="row small" style="gap:8px;margin:12px 0"><input type="checkbox" id="cart" ${p.cartao ? 'checked' : ''} style="width:22px;height:22px"> É fatura de cartão (as compras aparecem com valor positivo)</label>
-      <label class="f" for="cta">Conta ou cartão</label>${(() => { const tem = S.contas.some(c => c.tipo === (p.cartao ? 'cartao' : 'conta')); return `<select class="i" id="cta">${S.contas.map(c => `<option value="${c.id}" ${(p.cartao ? c.tipo === 'cartao' : c.tipo === 'conta') ? 'selected' : ''}>${esc(c.nome)}</option>`).join('')}<option value="__novo" ${tem ? '' : 'selected'}>+ Criar ${p.cartao ? 'cartão' : 'conta'} novo</option><option value="">Sem conta</option></select>
+      <label class="f" for="cta">Conta ou cartão</label>${(() => { const tem = S.contas.some(c => c.tipo === (p.cartao ? 'cartao' : 'conta')); return `<select class="i" id="cta">${S.contas.map(c => `<option value="${c.id}" ${(p.cartao ? c.tipo === 'cartao' : c.tipo === 'conta') ? 'selected' : ''}>${esc(c.nome)}</option>`).join('')}<option value="__novo" ${tem ? '' : 'selected'}>+ Criar ${p.cartao ? 'novo cartão' : 'nova conta'}</option><option value="">Sem conta</option></select>
       <div id="novoBox" style="${tem ? 'display:none' : ''}"><label class="f" for="novoNome">Nome ${p.cartao ? 'do cartão' : 'da conta'}</label><input class="i" id="novoNome" value="${esc(p.sugestao || (p.cartao ? 'Cartão' : 'Conta'))}"></div>`; })()}
       ${p.pdf ? `<p class="note" style="margin-top:10px">Lido de um PDF. Confira a lista: desmarque o que não é movimento e toque no valor para trocar entrada por saída.${p.cartao ? ' Numa fatura, tudo entra no mês do vencimento, e a data da compra aparece embaixo de cada item.' : ''}</p><div class="day">Movimentos encontrados</div>` : '<div class="day">Primeiros movimentos</div>'}<ul class="list" id="prev"></ul>
       <div class="actions"><button class="btn" id="imp">Importar ${p.pdf ? p.rows.filter(r => r.marcado).length : p.rows.length} movimentos</button><button class="btn sec" id="canc">Cancelar</button></div></section>`;
@@ -1399,6 +1423,7 @@ TELAS.importar = () => {
     <li>Se puder escolher, prefira <b>OFX</b> ou <b>CSV</b>. O <b>PDF</b> também funciona, e você confere as linhas antes de salvar.</li><li>Volte aqui e escolha o arquivo.</li></ol>
     <label class="btn full" style="margin-top:6px">Escolher arquivo<input type="file" id="arq" accept=".ofx,.csv,.txt,.pdf,text/csv,application/pdf" hidden></label>
     <p class="note" style="margin-top:10px">O arquivo é lido aqui mesmo, no seu aparelho. Nada é enviado para a internet.</p></section>
+  ${S.ultImport && S.tx.some(t => t.imp === S.ultImport.id) ? `<section class="card"><h3>Importou algo errado?</h3><p class="small mute" style="margin-top:4px">Última importação: ${esc(S.ultImport.nome)}, ${S.tx.filter(t => t.imp === S.ultImport.id).length} movimentos.</p><button class="btn sec full" id="desf" style="margin-top:8px">Desfazer a última importação</button></section>` : ''}
   <section class="card"><h3>Quer testar antes?</h3><p class="small mute" style="margin-top:4px">Use um arquivo de exemplo para ver como funciona.</p>
     <div class="actions" style="margin-top:8px"><button class="btn sec" id="ex1">Extrato de exemplo</button><button class="btn sec" id="ex2">Fatura de exemplo</button></div></section>`;
 };
@@ -1409,6 +1434,8 @@ LIGAR.importar = el => {
     const desenha = () => {
       const inv = cart.checked;
       const lista = P.pdf ? P.rows : P.rows.slice(0, 5);
+      let te = 0, ts = 0; for (const r of P.rows) { if (P.pdf && !r.marcado) continue; const v = inv ? -r.valor : r.valor; const c = r.cat || categorizar(r.desc, v); if (c === 'transferencias') continue; if (v > 0) te += v; else ts -= v; }
+      el.querySelector('#tots').innerHTML = `Entradas <b class="in">${brl(te)}</b> · Saídas <b class="out">${brl(ts)}</b> <span class="mute">(sem transferências)</span>`;
       prev.innerHTML = lista.map((r, i) => { const v = inv ? -r.valor : r.valor; return `<li style="cursor:default;${P.pdf && !r.marcado ? 'opacity:.45' : ''}">${P.pdf ? `<input type="checkbox" data-mk="${i}" ${r.marcado ? 'checked' : ''} style="width:22px;height:22px;margin-right:10px;flex:none">` : ''}<div class="d"><b>${esc(r.desc)}</b><span>${pd(r.data).toLocaleDateString('pt-BR')} · ${catOf(r.cat || categorizar(r.desc, v)).n}${r.parcela ? ' · parcela ' + esc(r.parcela) : ''}${r.compra && r.compra !== r.data ? ' · compra em ' + pd(r.compra).toLocaleDateString('pt-BR') : ''}</span></div><div class="a ${v > 0 ? 'in' : ''}" ${P.pdf ? `data-sg="${i}" style="cursor:pointer"` : ''}>${brl(v)}</div></li>`; }).join('');
       if (P.pdf) {
         prev.querySelectorAll('[data-mk]').forEach(c => c.onchange = () => { P.rows[+c.dataset.mk].marcado = c.checked; desenha(); el.querySelector('#imp').textContent = `Importar ${P.rows.filter(r => r.marcado).length} movimentos`; });
@@ -1422,16 +1449,17 @@ LIGAR.importar = el => {
     el.querySelector('#imp').onclick = () => {
       let conta = el.querySelector('#cta').value;
       if (conta === '__novo') { const c = {id: uid(), nome: el.querySelector('#novoNome').value.trim() || (cart.checked ? 'Cartão' : 'Conta'), tipo: cart.checked ? 'cartao' : 'conta'}; S.contas.push(c); conta = c.id; }
-      const inv = cart.checked, vistos = new Set(S.tx.map(t => t.h).filter(Boolean)), cont = {};
+      const impId = uid(); const inv = cart.checked, vistos = new Set(S.tx.map(t => t.h).filter(Boolean)), cont = {};
       let n = 0, rep = 0;
       for (const r of importPendente.rows) {
         if (importPendente.pdf && !r.marcado) continue;
         const v = inv ? -r.valor : r.valor, base = `${r.data}|${v.toFixed(2)}|${norm(r.desc)}`;
         cont[base] = (cont[base] || 0) + 1; const h = base + '|' + cont[base];
         if (vistos.has(h)) { rep++; continue; }
-        S.tx.push({id: uid(), data: r.data, desc: r.desc, valor: v, cat: r.cat || categorizar(r.desc, v), k: chave(r.desc), conta, origem: 'arquivo', h}); n++;
+        S.tx.push({id: uid(), data: r.data, desc: r.desc, valor: v, cat: r.cat || categorizar(r.desc, v), k: chave(r.desc), conta, origem: 'arquivo', h, imp: impId}); n++;
       }
       const ult = importPendente.rows.map(r => r.data).sort().pop();
+      S.ultImport = {id: impId, nome: importPendente.nome, n};
       importPendente = null; salvar(); V.mes = ym(ult);
       ir('movimentos'); toast(`${n} movimentos importados${rep ? `, ${rep} já existiam` : ''}`);
     };
@@ -1442,6 +1470,7 @@ LIGAR.importar = el => {
     if (!r.rows.length) { toast('Não encontrei movimentos neste arquivo. Confira se é OFX ou CSV.'); return; }
     importPendente = {nome, rows: r.rows, cartao: r.cartao, sugestao: sugerirNomeConta(nome + ' ' + String(texto).slice(0, 3000), r.cartao)}; render();
   };
+  if (window.__MON_TEST) window.__MON_TEST.abrirLinhas = (linhas, nome) => { const r = lerExtratoPDF(linhas, nome); importPendente = {nome, rows: r.rows, cartao: r.cartao, pdf: true, sugestao: sugerirNomeConta(nome + ' ' + linhas.slice(0, 40).join(' '), r.cartao)}; render(); };
   const abrirPDF = async f => {
     toast('Lendo o PDF...');
     let linhas;
@@ -1453,6 +1482,7 @@ LIGAR.importar = el => {
     importPendente = {nome: f.name, rows: r.rows, cartao: r.cartao, pdf: true, sugestao: sugerirNomeConta(f.name + ' ' + linhas.slice(0, 40).join(' '), r.cartao)}; render();
   };
   el.querySelector('#arq').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; if (/\.pdf$/i.test(f.name) || f.type === 'application/pdf') { abrirPDF(f); return; } const rd = new FileReader(); rd.onload = () => abrir(f.name, rd.result); rd.readAsText(f, /\.ofx$/i.test(f.name) ? 'windows-1252' : 'utf-8'); };
+  const df = el.querySelector('#desf'); if (df) df.onclick = () => { if (!df.dataset.c) { df.dataset.c = 1; df.textContent = 'Toque de novo para apagar esses movimentos'; return; } const id = S.ultImport.id, n0 = S.tx.length; S.tx = S.tx.filter(t => t.imp !== id); S.ultImport = null; salvar(); render(); toast(`${n0 - S.tx.length} movimentos apagados`); };
   el.querySelector('#ex1').onclick = () => abrir('extrato-exemplo.csv', exemploExtrato());
   el.querySelector('#ex2').onclick = () => abrir('fatura-exemplo.csv', exemploFatura());
 };
