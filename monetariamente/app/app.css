@@ -142,3 +142,7 @@ details p{margin-top:8px}
 .scale{position:relative;display:flex;gap:2px;height:8px;margin-top:14px;border-radius:6px;overflow:visible}
 .scale i{display:block;height:8px;border-radius:3px}
 .scale b{position:absolute;top:-5px;width:4px;height:18px;margin-left:-2px;background:#fff;border-radius:2px;box-shadow:0 0 0 2px var(--navy)}
+.pill{display:inline-block;font-size:12px;font-weight:700;padding:4px 10px;border-radius:20px;background:var(--bg);border:1px solid var(--line);color:var(--mute);margin-top:6px}
+.pill.ok{color:var(--in);border-color:var(--in)}
+.pill.g{color:var(--warn);border-color:var(--gold)}
+.pill.r{color:var(--out);border-color:var(--out)}

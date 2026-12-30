@@ -9,7 +9,7 @@ const NOME = {
 
 /* Endereço do serviço de licenças (Apps Script publicado como app da web).
    Fora do site oficial fica vazio = modo prévia: a ativação aceita qualquer CPF válido. */
-const VERSAO = '30/12/2026 d';
+const VERSAO = '30/12/2026 e';
 const LICENCA = {url: /(^|\.)eusouprodutivamente\.com\.br$/.test(location.hostname) ? 'https://script.google.com/macros/s/AKfycbyozH87JQZfScchUktkWWgFQ04jR_sn5i_Ud--c56XhnWUwXDxJmMYOQ1osOWyW5at-/exec' : '', suporte: 'https://wa.me/5584994174808', aparelhos: 2};
 
 const CATS = [
