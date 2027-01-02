@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Desafio 21 Dias | Produtivamente</title>
+<meta name="description" content="Desafio 21 Dias, de Kleber Fernandes: 21 dias de leitura e prática para reorganizar a mente, a rotina e os resultados, com um app de acompanhamento diário.">
+<meta property="og:title" content="Desafio 21 Dias | Produtivamente">
+<meta property="og:description" content="21 dias de leitura e prática, com um app que acompanha a sua rotina todos os dias. Pagamento único.">
+<meta property="og:image" content="https://eusouprodutivamente.com.br/assets/desafio-capa.jpg">
+<meta name="theme-color" content="#0d2a52">
+<link rel="icon" type="image/png" href="app/icones/icone-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&family=Playfair+Display:ital,wght@1,500&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0d2a52;--navy2:#163a6e;--deep:#081c38;--gold:#f2c230;--gold2:#d9a91a;--ink:#f4f1ea;--mute:#c4cede;--line:rgba(255,255,255,.12)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--deep);color:var(--ink);line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.wrap{max-width:1080px;margin:0 auto;padding:0 22px}
+header{position:sticky;top:0;z-index:5;background:rgba(8,28,56,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;height:62px}
+header img{height:30px}
+.btn{display:inline-block;background:var(--gold);color:#0b1b33;font-weight:800;text-decoration:none;padding:15px 26px;border-radius:12px;border:0;font-size:16px;cursor:pointer;transition:transform .15s}
+.btn:hover{transform:translateY(-1px)}
+.btn.sm{padding:10px 16px;font-size:14px}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.hero{background:radial-gradient(1200px 500px at 80% -10%,rgba(242,194,48,.16),transparent 60%),linear-gradient(180deg,var(--navy),var(--deep));padding:64px 0 72px}
+.hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:44px;align-items:center}
+.kick{display:inline-block;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}
+h1{font-size:clamp(34px,5.4vw,56px);line-height:1.08;margin:12px 0 16px;letter-spacing:-.02em}
+h1 em,h2 em{font-family:'Playfair Display',serif;font-weight:500;color:var(--gold)}
+.lead{font-size:18px;color:var(--mute);max-width:560px}
+.price{margin:26px 0 18px;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.price s{color:var(--mute);font-size:18px}
+.price b{font-size:44px;letter-spacing:-.02em}
+.price small{color:var(--mute);font-size:14px;width:100%}
+.phone{justify-self:center;width:300px;border-radius:38px;background:#f4efe4;padding:14px;box-shadow:0 30px 80px rgba(0,0,0,.45),0 0 0 10px #0b1b33}
+.ph-top{display:flex;align-items:center;gap:8px;background:var(--navy);color:#fff;border-radius:22px 22px 0 0;padding:14px 16px;font-weight:700;font-size:14px}
+.ph-top img{width:24px;height:24px;border-radius:6px}
+.ph-body{padding:12px;color:#14223a;font-size:12px}
+.ph-hero{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;border-radius:14px;padding:12px;margin-bottom:10px}
+.ph-hero .k{opacity:.8;font-size:11px}.ph-hero .v{font-size:22px;font-weight:800}
+.ph-row{display:flex;justify-content:space-between;background:#fff;border-radius:10px;padding:9px 10px;margin-top:7px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.ph-row b{font-weight:700}.out{color:#b3372b}.in{color:#1d7a4a}
+.ph-alert{background:#fff7dc;border:1px solid #f0d27a;border-radius:10px;padding:9px 10px;margin-top:10px}
+section{padding:72px 0}
+section.alt{background:var(--navy)}
+h2{font-size:clamp(28px,4vw,40px);line-height:1.15;margin:0 0 14px;letter-spacing:-.01em}
+.sub{color:var(--mute);font-size:17px;max-width:680px;margin:0 0 34px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.card{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:18px;padding:22px}
+.card h3{margin:10px 0 6px;font-size:17px}
+.card p{margin:0;color:var(--mute);font-size:15px}
+.ico{width:42px;height:42px;border-radius:12px;background:rgba(242,194,48,.14);display:grid;place-items:center;color:var(--gold);font-weight:800}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
+.list{list-style:none;padding:0;margin:0}
+.list li{padding:12px 0 12px 34px;border-bottom:1px solid var(--line);position:relative}
+.list li:before{content:"✓";position:absolute;left:0;top:11px;color:var(--gold);font-weight:800}
+.steps{counter-reset:n;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.steps .card:before{counter-increment:n;content:counter(n);display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--gold);color:#0b1b33;font-weight:800}
+.offer{max-width:620px;margin:0 auto;text-align:center;background:linear-gradient(180deg,rgba(242,194,48,.12),rgba(255,255,255,.03));border:1px solid rgba(242,194,48,.45);border-radius:24px;padding:38px 28px}
+.offer .list{text-align:left;margin:22px 0 26px}
+.pay{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.pay .btn{flex:1 1 220px}
+.note{font-size:13px;color:var(--mute);margin-top:14px}
+.author{display:grid;grid-template-columns:260px 1fr;gap:36px;align-items:center}
+.author img{width:100%;border-radius:20px;border:1px solid var(--line)}
+details{border-bottom:1px solid var(--line);padding:16px 0}
+summary{cursor:pointer;font-weight:700;font-size:16px;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"+";float:right;color:var(--gold);font-weight:800}
+details[open] summary:after{content:"–"}
+details p{color:var(--mute);margin:10px 0 0}
+footer{padding:36px 0 110px;color:var(--mute);font-size:13px;border-top:1px solid var(--line)}
+.bar{position:fixed;left:0;right:0;bottom:0;background:rgba(8,28,56,.96);border-top:1px solid var(--line);padding:12px 18px calc(12px + env(safe-area-inset-bottom));display:none;align-items:center;justify-content:space-between;gap:12px;z-index:6}
+.bar b{font-size:18px}.bar s{color:var(--mute);font-size:13px;margin-right:6px}
+@media (max-width:880px){
+  .hero .wrap,.two,.author{grid-template-columns:1fr}
+  .grid{grid-template-columns:1fr 1fr}
+  .steps{grid-template-columns:1fr}
+  .phone{width:270px;margin-top:10px}
+  .author img{max-width:240px}
+  .bar{display:flex}
+}
+@media (max-width:520px){.grid{grid-template-columns:1fr}.hero{padding:40px 0 56px}}
+
+.ph-score{display:flex;align-items:center;justify-content:space-between;background:#fff;border-radius:14px;padding:12px;margin-bottom:10px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.ph-score .k{font-size:11px;color:#6b6457}.ph-score .v{font-size:26px;font-weight:800;color:#14223a}
+.ring{width:54px;height:54px;border-radius:50%;background:conic-gradient(#d9a91a 0 73%,#ece5d6 73% 100%);display:grid;place-items:center}
+.ring i{width:40px;height:40px;border-radius:50%;background:#fff;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:13px}
+.ph-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.ph-c{background:#fff;border-radius:12px;padding:9px 10px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.ph-c .k{font-size:10.5px;color:#6b6457}.ph-c b{font-size:17px}
+.ph-read{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;border-radius:14px;padding:11px 12px;margin-top:9px}
+.ph-read .k{font-size:10.5px;opacity:.8}.ph-read b{display:block;font-size:13px;margin-top:2px}
+.fases{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+.fases .card em{font-style:normal;font-size:13px;color:var(--gold);font-weight:700}
+@media (max-width:880px){.fases{grid-template-columns:1fr 1fr}}
+@media (max-width:520px){.fases{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><a href="../"><img src="../assets/logo-produtivamente.png" alt="Produtivamente"></a><a class="btn sm" href="#oferta">Quero participar</a></div></header>
+
+<div class="hero"><div class="wrap">
+  <div>
+    <span class="kick">Desafio 21 Dias, um programa da Produtivamente</span>
+    <h1>21 dias para reorganizar a sua <em>mente, a sua rotina e os seus resultados.</em></h1>
+    <p class="lead">Um programa de transformação de hábitos em cinco fases: clareza, foco, ação, constância e identidade. Todo dia você lê o texto do dia, faz a prática e registra os seus hábitos num app feito para isso.</p>
+    <div class="price"><s>De R$ 119,90</s><b>R$ 49,90</b><small>Pagamento único. O livro completo e o app de acompanhamento, sem mensalidade.</small></div>
+    <a class="btn" data-comprar href="#oferta">Quero começar o desafio</a>
+    <a class="btn ghost" href="#como" style="margin-left:8px">Como funciona</a>
+  </div>
+  <div class="phone" aria-hidden="true">
+    <div class="ph-top"><img src="app/icones/icone-192.png" alt="">Desafio 21 Dias</div>
+    <div class="ph-body">
+      <div class="ph-score"><div><div class="k">Nota do dia</div><div class="v">Dia 7</div><div class="k">Fase Foco</div></div><div class="ring"><i>73</i></div></div>
+      <div class="ph-grid">
+        <div class="ph-c"><div class="k">Leitura</div><b>7</b> <span class="k">de 7 págs</span></div>
+        <div class="ph-c"><div class="k">Interioridade</div><b>6</b> <span class="k">de 6 min</span></div>
+        <div class="ph-c"><div class="k">Atividade física</div><b>15</b> <span class="k">de 25 min</span></div>
+        <div class="ph-c"><div class="k">Sono</div><b>Cumprido</b></div>
+      </div>
+      <div class="ph-read"><div class="k">Leitura de hoje · 4 min</div><b>Finanças pessoais: controle, consciência e tranquilidade</b></div>
+    </div>
+  </div>
+</div></div>
+
+<section><div class="wrap">
+  <h2>O problema não é falta de informação. <em>É falta de estrutura.</em></h2>
+  <p class="sub">A maioria das pessoas sabe que precisa dormir melhor, se exercitar, organizar as finanças e estar mais presente com a família. O que falta é um caminho com começo, meio e fim, um dia de cada vez. O Desafio 21 Dias é esse caminho.</p>
+  <div class="fases">
+    <div class="card"><em>Dias 1 a 5</em><h3>Clareza</h3><p>Diagnóstico honesto da vida real e os primeiros hábitos.</p></div>
+    <div class="card"><em>Dias 6 a 9</em><h3>Foco</h3><p>Trabalho, dinheiro, ambiente e saúde emocional.</p></div>
+    <div class="card"><em>Dias 10 a 14</em><h3>Ação</h3><p>Planejamento diário, rotina mínima e revisão.</p></div>
+    <div class="card"><em>Dias 15 a 18</em><h3>Constância</h3><p>Lazer, propósito e não zerar nos dias ruins.</p></div>
+    <div class="card"><em>Dias 19 a 21</em><h3>Identidade</h3><p>Assumir quem você decidiu ser.</p></div>
+  </div>
+</div></section>
+
+<section class="alt"><div class="wrap two">
+  <div>
+    <span class="kick">O app de acompanhamento</span>
+    <h2>A leitura e a prática <em>no mesmo lugar.</em></h2>
+    <p class="sub" style="margin-bottom:0">Cada dia abre com a leitura, no formato de livro. Depois vem a prática: a ferramenta do dia, as perguntas e as tarefas, que você responde ali mesmo. O painel mostra a nota do dia, a sua constância e quanto falta para o topo.</p>
+  </div>
+  <ul class="list">
+    <li>Leitura completa de cada dia, com tempo estimado</li>
+    <li>Ferramenta, perguntas e tarefas para responder no app</li>
+    <li>Quatro hábitos-âncora que crescem dia a dia: leitura, interioridade, atividade física e sono</li>
+    <li>Nota do dia de 0 a 100, gráfico de constância e mapa de hábitos</li>
+    <li>Respostas guardadas só no seu aparelho</li>
+  </ul>
+</div></section>
+
+<section id="como"><div class="wrap">
+  <h2>Como funciona</h2>
+  <p class="sub">Da compra ao Dia 1 em poucos minutos.</p>
+  <div class="steps">
+    <div class="card"><h3>Compre na página</h3><p>No Pix ou no cartão, pelo checkout seguro do Asaas.</p></div>
+    <div class="card"><h3>Receba o acesso</h3><p>Em poucos minutos chega no seu e-mail o link do app.</p></div>
+    <div class="card"><h3>Ative e comece</h3><p>Entre com o seu e-mail e CPF, instale o ícone e abra o Comece por aqui.</p></div>
+  </div>
+</div></section>
+
+<section class="alt" id="oferta"><div class="wrap">
+  <div class="offer">
+    <span class="kick">Desafio 21 Dias</span>
+    <h2 style="margin-top:8px">Comece hoje</h2>
+    <div class="price" style="justify-content:center"><s>De R$ 119,90</s><b>R$ 49,90</b><small>Pagamento único, sem mensalidade.</small></div>
+    <ul class="list">
+      <li>21 dias de leitura e prática, do diagnóstico à nova identidade</li>
+      <li>App no celular e no computador (2 aparelhos)</li>
+      <li>Hábitos-âncora progressivos, do Dia 2 ao Dia 21</li>
+      <li>Nota do dia, constância e evolução das áreas da vida</li>
+      <li>Carta ao leitor, introdução, carta final e leituras complementares</li>
+    </ul>
+    <div class="pay"><a class="btn" data-pix href="#">Pagar R$ 49,90 no Pix</a><a class="btn ghost" data-cartao href="#">Cartão em até 5x de R$ 9,98</a></div>
+    <p class="note">Depois do pagamento, o acesso chega no e-mail que você informou em até 5 minutos. Confira também a caixa de spam. Garantia de 7 dias: se não fizer sentido para você, devolvemos o valor.</p>
+  </div>
+</div></section>
+
+<section><div class="wrap author">
+  <img src="../assets/kleber-retrato.jpg" alt="Kleber Fernandes">
+  <div>
+    <span class="kick">Quem criou</span>
+    <h2>Kleber Fernandes</h2>
+    <p class="sub" style="margin-bottom:0">Fundador da Produtivamente, autor de <em style="font-family:inherit;color:inherit;font-style:italic">Os Segredos da Produtividade</em>, faixa-preta de judô e pai. O Desafio 21 Dias reúne o método que ele usa há anos na própria rotina: clareza antes de agir, hábitos pequenos e constância nos dias difíceis.</p>
+  </div>
+</div></section>
+
+<section class="alt"><div class="wrap" style="max-width:760px">
+  <h2>Perguntas frequentes</h2>
+  <details><summary>Quanto tempo por dia eu preciso?</summary><p>A leitura de cada dia leva poucos minutos. A prática e os hábitos-âncora começam pequenos e crescem aos poucos, para caber numa rotina cheia.</p></details>
+  <details><summary>Posso começar em qualquer dia?</summary><p>Sim. O Dia 1 começa quando você ativa o app, e cada dia seguinte libera no dia certo, para você não pular etapas.</p></details>
+  <details><summary>Funciona no iPhone e no Android?</summary><p>Sim, e também no computador. Você abre o link no navegador e instala o ícone na tela inicial, como um app.</p></details>
+  <details><summary>Posso usar em mais de um aparelho?</summary><p>Sim, em 2 aparelhos, por exemplo o celular e o computador.</p></details>
+  <details><summary>Minhas respostas ficam com a Produtivamente?</summary><p>Não. Tudo o que você escreve fica guardado só no seu aparelho. Para conferir a licença, o app usa apenas o e-mail e o CPF da compra.</p></details>
+  <details><summary>E se eu perder um dia?</summary><p>Faça o mínimo e siga. O Dia 12 é dedicado a isso: a Rotina Mínima Viável, o mínimo que sustenta a sequência.</p></details>
+  <details><summary>Tem mensalidade?</summary><p>Não. Você paga uma vez e usa o desafio sem prazo.</p></details>
+  <details><summary>E se eu não gostar?</summary><p>Você tem 7 dias de garantia. É só pedir pelo WhatsApp da Produtivamente que devolvemos o valor.</p></details>
+</div></section>
+
+<footer><div class="wrap">
+  <p>Desafio 21 Dias é um produto da Produtivamente, KF Consultoria e Treinamentos Ltda.</p>
+  <p><a href="https://eusouprodutivamente.com.br/privacidade/">Política de privacidade</a> · <a href="https://wa.me/5584994174808" target="_blank" rel="noopener">Suporte no WhatsApp</a></p>
+</div></footer>
+
+<div class="bar"><div><s>R$ 119,90</s><b>R$ 49,90</b></div><a class="btn sm" data-comprar href="#oferta">Comprar agora</a></div>
+
+<script>
+/* Links do checkout do Asaas. */
+const PIX = 'https://www.asaas.com/000/c/0up25v5lcgcjl2n9';
+const CARTAO = 'https://www.asaas.com/000/c/fmvkrfgb891csirm';
+document.querySelectorAll('[data-comprar]').forEach(a => { a.href = '#oferta'; });
+document.querySelectorAll('[data-pix]').forEach(a => { if (PIX) { a.href = PIX; a.target = '_blank'; a.rel = 'noopener'; } });
+document.querySelectorAll('[data-cartao]').forEach(a => { if (CARTAO) { a.href = CARTAO; a.target = '_blank'; a.rel = 'noopener'; } });
+</script>
+</body>
+</html>
