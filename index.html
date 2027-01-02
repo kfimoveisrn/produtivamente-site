@@ -149,7 +149,7 @@ details p{color:var(--mute);margin:10px 0 0}
       <a href="#solucoes">Programas</a>
       <a href="#fundador">Fundador</a>
       <a href="#mentoria">Mentoria</a>
-      <a href="#desafio">Desafio 21 Dias</a>
+      <a href="desafio/">Desafio 21 Dias</a>
       <a href="#livro">Livro</a>
       <a href="#black">Black</a>
     </nav>
@@ -287,7 +287,7 @@ details p{color:var(--mute);margin:10px 0 0}
         </div>
         <div class="card prod">
           <div class="im"><img src="assets/desafio-capa.jpg" alt="Capa do Desafio 21 Dias" style="object-fit:contain;background:#000"></div>
-          <div class="bd"><span class="tag">Programa digital</span><h3>Desafio 21 Dias</h3><p>Transformação de hábitos e rotina em cinco fases: clareza, foco, ação, constância e identidade.</p><a class="lk" href="#desafio">Conhecer o desafio</a></div>
+          <div class="bd"><span class="tag">Programa digital</span><h3>Desafio 21 Dias</h3><p>Transformação de hábitos e rotina em cinco fases: clareza, foco, ação, constância e identidade.</p><a class="lk" href="desafio/">Conhecer o desafio</a></div>
         </div>
         <div class="card prod">
           <div class="im"><img src="assets/jantar.jpg" alt="Encontro do clube"></div>
@@ -636,8 +636,8 @@ details p{color:var(--mute);margin:10px 0 0}
       <div class="offer">
         <span class="pill">Garantia incondicional de 7 dias</span>
         <p style="color:var(--mute);margin:0">Se não gostar, devolvemos 100% do valor em até 7 dias, sem perguntas.</p>
-        <div><a class="btn" data-checkout="desafio" href="https://produtivamente.hotmart.host/desafio-21-dias-produtividade-e-alta-performance-04c0542b-0eb2-4d7d-b531-1db7601493a2">Ver condições e comprar</a></div>
-        <small>Valores e formas de pagamento na página segura da Hotmart, com acesso imediato.</small>
+        <div><a class="btn" href="desafio/#oferta">Ver condições e comprar</a></div>
+        <small>De R$ 119,90 por R$ 49,90, no Pix ou em até 5x no cartão, com o app de acompanhamento.</small>
       </div>
     </div>
   </section>
@@ -753,7 +753,7 @@ const CHECKOUT={
   mentoriapix:'https://www.asaas.com/000/c/h1m6o1p54ka77sed',
   livro_natal:'https://www.asaas.com/000/c/gt1jthu182aee930', /* livro, R$ 59,90 (Natal, frete grátis) */
   livro_gnatal:'https://www.asaas.com/000/c/50gktxrmlzss61c9', /* livro, R$ 79,90 (Grande Natal) */
-  desafio:'https://produtivamente.hotmart.host/desafio-21-dias-produtividade-e-alta-performance-04c0542b-0eb2-4d7d-b531-1db7601493a2'
+  desafio:'desafio/#oferta'
 };
 document.querySelectorAll('[data-checkout]').forEach(a=>{const u=CHECKOUT[a.dataset.checkout]; if(u) a.href=u;});
 document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',async()=>{
@@ -765,6 +765,7 @@ document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',a
   const owner={oferta:'black','mentoria-oferta':'mentoria','desafio-oferta':'desafio','livro-oferta':'livro','livro-video':'livro'};
   const show=()=>{
     const h=location.hash.slice(1);
+    if(h==='desafio'||h==='desafio-oferta'){location.replace('desafio/'+(h==='desafio-oferta'?'#oferta':''));return;}
     const cur=views[h]?h:(owner[h]||'home');
     for(const k in views) document.getElementById(views[k]).hidden=(k!==cur);
     if(h&&!views[h]){const el=document.getElementById(h); if(el) el.scrollIntoView();}
